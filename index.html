@@ -668,3 +668,703 @@ init();
 </script>
 </body>
 </html>
+<script>
+// ==================== Theme ====================
+function setTheme(theme, btn) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('bear_ws2_theme', theme);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+}
+(function restoreTheme() {
+  const saved = localStorage.getItem('bear_ws2_theme');
+  if (saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+    setTimeout(() => {
+      const map = { dark: '深夜', light: '日间', twilight: '暮光', mint: '薄荷' };
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        b.classList.remove('on');
+        if (b.textContent.includes(map[saved])) b.classList.add('on');
+      });
+    }, 0);
+  }
+})();
+// ==================== Database ====================
+const DB_NAME = 'BearWorkshopDB2', DB_VER = 1, STORE = 'images';
+let db = null;
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => { e.target.result.createObjectStore(STORE, { keyPath: 'id' }); };
+    req.onsuccess = e => { db = e.target.result; resolve(); };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+function putImage(id, data) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put({ id, data });
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+function getImageData(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).get(id);
+    req.onsuccess = () => resolve(req.result ? req.result.data : null);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+function removeImage(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+function getAllImagesFromDB() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+// ==================== State ====================
+let state = {
+  items: [],
+  inspos: [],
+  api: { url: '', key: '', visionModel: '', textModel: '' }
+};
+let currentItemId = null;
+let inspoUploadedImage = null;
+let activeFolder = '';
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('bear_ws2_state');
+    if (s) {
+      const p = JSON.parse(s);
+      state.items = p.items || [];
+      state.inspos = p.inspos || [];
+    }
+    const a = localStorage.getItem('bear_ws2_api');
+    if (a) state.api = JSON.parse(a);
+  } catch (e) { console.error(e); }
+}
+function saveState() {
+  localStorage.setItem('bear_ws2_state', JSON.stringify({
+    items: state.items,
+    inspos: state.inspos
+  }));
+}
+// ==================== Init ====================
+async function init() {
+  await openDatabase();
+  loadState();
+  document.getElementById('apiUrl').value = state.api.url || '';
+  document.getElementById('apiKey').value = state.api.key || '';
+  if (state.api.url && state.api.key) {
+    setApiStatus('on', '视觉:' + (state.api.visionModel || '未选') + ' · 文本:' + (state.api.textModel || '未选'));
+  }
+  setTodayDate();
+  renderFolders();
+  renderShipGrid();
+  renderInspoList();
+}
+function setTodayDate() {
+  document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
+}
+// ==================== Tabs & Toast ====================
+function switchTab(id, btn) {
+  document.querySelectorAll('.pane').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(e => e.classList.remove('on'));
+  document.getElementById('p-' + id).classList.add('on');
+  btn.classList.add('on');
+  if (id === 'ship') {
+    renderFolders();
+    renderShipGrid();
+  }
+}
+function showToast(msg, type) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'tt ' + (type || 'in');
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+// ==================== API ====================
+function setApiStatus(status, text) {
+  const dotClass = status === 'on' ? 'c-on' : status === 'ld' ? 'c-ld' : 'c-off';
+  document.getElementById('apiStatus').innerHTML =
+    '<span class="sdot ' + dotClass + '"></span><span>' + text + '</span>';
+}
+async function connectApi() {
+  const url = document.getElementById('apiUrl').value.trim();
+  const key = document.getElementById('apiKey').value.trim();
+  if (!url || !key) { showToast('请填写API信息', 'er'); return; }
+  setApiStatus('ld', '连接中...');
+  try {
+    const resp = await fetch(url.replace(/\/+$/, '') + '/models', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const models = (data.data || data.models || []).map(m => m.id || m.name).sort();
+    if (!models.length) throw new Error('无模型');
+    const vSel = document.getElementById('selVision');
+    const tSel = document.getElementById('selText');
+    vSel.innerHTML = '<option value="">--选择--</option>';
+    tSel.innerHTML = '<option value="">--选择--</option>';
+    models.forEach(name => {
+      vSel.innerHTML += '<option value="' + name + '">' + name + '</option>';
+      tSel.innerHTML += '<option value="' + name + '">' + name + '</option>';
+    });
+    if (state.api.visionModel) vSel.value = state.api.visionModel;
+    if (state.api.textModel) tSel.value = state.api.textModel;
+    document.getElementById('modelCard').style.display = 'block';
+    setApiStatus('on', models.length + '个模型');
+    showToast('连接成功', 'ok');
+  } catch (e) {
+    setApiStatus('off', e.message);
+    showToast('失败: ' + e.message, 'er');
+  }
+}
+function saveApiConfig() {
+  state.api.url = document.getElementById('apiUrl').value.trim();
+  state.api.key = document.getElementById('apiKey').value.trim();
+  localStorage.setItem('bear_ws2_api', JSON.stringify(state.api));
+  showToast('已保存', 'ok');
+}
+function saveModels() {
+  state.api.visionModel = document.getElementById('selVision').value;
+  state.api.textModel = document.getElementById('selText').value;
+  localStorage.setItem('bear_ws2_api', JSON.stringify(state.api));
+  setApiStatus('on', '视觉:' + (state.api.visionModel || '未选') + ' · 文本:' + (state.api.textModel || '未选'));
+  showToast('已保存', 'ok');
+}
+async function callAI(messages, useVision) {
+  const model = useVision ? state.api.visionModel : state.api.textModel;
+  if (!model) throw new Error(useVision ? '请选视觉模型' : '请选文本模型');
+  const resp = await fetch(state.api.url.replace(/\/+$/, '') + '/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + state.api.key
+    },
+    body: JSON.stringify({
+      model: model,
+      messages: messages,
+      temperature: 0.7,
+      max_tokens: 2000
+    })
+  });
+  if (!resp.ok) throw new Error('API错误(' + resp.status + ')');
+  const result = await resp.json();
+  return result.choices[0].message.content;
+}
+// ==================== File Helpers ====================
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = e => reject(e.target.error);
+    reader.readAsDataURL(file);
+  });
+}
+function getImageDimensions(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+    img.src = dataUrl;
+  });
+}
+function calcPrice(w, h) {
+  var ratio = w / h;
+  if (ratio < 0.8) return 4;
+  return 5;
+}
+// ==================== Shipping Upload ====================
+async function handleShipUpload(event) {
+  var files = Array.from(event.target.files).filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  var date = document.getElementById('uploadDate').value.trim();
+  if (!date) date = new Date().toISOString().slice(0, 10);
+  showToast('处理 ' + files.length + ' 张...', 'in');
+  var nextNum = state.items.filter(i => i.date === date).length + 1;
+  for (var fi = 0; fi < files.length; fi++) {
+    try {
+      var imageData = await readFileAsDataURL(files[fi]);
+      var dims = await getImageDimensions(imageData);
+      var id = generateId();
+      var item = {
+        id: id,
+        num: nextNum,
+        date: date,
+        price: calcPrice(dims.w, dims.h),
+        w: dims.w,
+        h: dims.h,
+        sold: false,
+        paid: false,
+        shipped: false,
+        xhs: false,
+        note: '',
+        addedAt: new Date().toISOString()
+      };
+      await putImage(id, imageData);
+      state.items.push(item);
+      nextNum++;
+    } catch (e) { console.error(e); }
+  }
+  saveState();
+  renderFolders();
+  renderShipGrid();
+  showToast('✅ 已上架 ' + files.length + ' 张', 'ok');
+  event.target.value = '';
+}
+// ==================== Folders ====================
+function renderFolders() {
+  var dates = [];
+  var dateSet = {};
+  state.items.forEach(function(item) {
+    if (!dateSet[item.date]) {
+      dateSet[item.date] = 0;
+    }
+    dateSet[item.date]++;
+  });
+  dates = Object.keys(dateSet).sort().reverse();
+  var bar = document.getElementById('folderBar');
+  if (!dates.length) { bar.innerHTML = ''; return; }
+  var allCount = state.items.length;
+  var html = '<div class="folder-tab ' + (activeFolder === '' ? 'on' : '') + '" onclick="setFolder(\'\')">📁 全部<span class="folder-count">(' + allCount + ')</span></div>';
+  dates.forEach(function(date) {
+    var count = dateSet[date];
+    html += '<div class="folder-tab ' + (activeFolder === date ? 'on' : '') + '" onclick="setFolder(\'' + date + '\')">📂 ' + date + '<span class="folder-count">(' + count + ')</span></div>';
+  });
+  bar.innerHTML = html;
+}
+function setFolder(date) {
+  activeFolder = date;
+  renderFolders();
+  renderShipGrid();
+}
+// ==================== Shipping Render ====================
+function getFilteredItems() {
+  var list = state.items.slice();
+  if (activeFolder) {
+    list = list.filter(function(i) { return i.date === activeFolder; });
+  }
+  var fS = document.getElementById('filterSold').value;
+  var fP = document.getElementById('filterPaid').value;
+  var fH = document.getElementById('filterShipped').value;
+  var fX = document.getElementById('filterXhs').value;
+  if (fS === 'sold') list = list.filter(function(i) { return i.sold; });
+  if (fS === 'unsold') list = list.filter(function(i) { return !i.sold; });
+  if (fP === 'paid') list = list.filter(function(i) { return i.paid; });
+  if (fP === 'unpaid') list = list.filter(function(i) { return !i.paid; });
+  if (fH === 'shipped') list = list.filter(function(i) { return i.shipped; });
+  if (fH === 'unshipped') list = list.filter(function(i) { return !i.shipped; });
+  if (fX === 'xon') list = list.filter(function(i) { return i.xhs; });
+  if (fX === 'xoff') list = list.filter(function(i) { return !i.xhs; });
+  list.sort(function(a, b) { return a.num - b.num; });
+  return list;
+}
+async function renderShipGrid() {
+  var filtered = getFilteredItems();
+  var grid = document.getElementById('shipGrid');
+  var scope = activeFolder ? state.items.filter(function(i) { return i.date === activeFolder; }) : state.items;
+  var total = scope.length;
+  var soldN = scope.filter(function(i) { return i.sold; }).length;
+  var paidN = scope.filter(function(i) { return i.paid; }).length;
+  var rev = 0;
+  scope.forEach(function(i) { if (i.paid) rev += (i.price || 0); });
+  var xhsN = scope.filter(function(i) { return i.xhs; }).length;
+  document.getElementById('shipStats').innerHTML =
+    '<span>总计: <strong>' + total + '</strong></span>' +
+    '<span>已售: <strong style="color:var(--ok);">' + soldN + '</strong></span>' +
+    '<span>未售: <strong>' + (total - soldN) + '</strong></span>' +
+    '<span>已收款: <strong style="color:#3b82f6;">' + paidN + '</strong></span>' +
+    '<span>收入: <strong style="color:var(--ac);">' + rev + 'r</strong></span>' +
+    '<span>📕上架: <strong style="color:var(--xhs);">' + xhsN + '</strong></span>';
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="eic">' + (total ? '🔍' : '📦') + '</div><p>' + (total ? '没有匹配的商品' : '还没有商品，上传图片开始吧！') + '</p></div>';
+    return;
+  }
+  var parts = [];
+  for (var i = 0; i < filtered.length; i++) {
+    var item = filtered[i];
+    var imgData = await getImageData(item.id);
+    var imgHtml = imgData
+      ? '<img src="' + imgData + '" alt="" loading="lazy" onclick="openItemModal(\'' + item.id + '\')"/>'
+      : '<div class="gi-no-img" onclick="openItemModal(\'' + item.id + '\')">🖼️</div>';
+    var badgesHtml = '<span class="badge ' + (item.sold ? 'b-sold' : 'b-unsold') + '">' + (item.sold ? '已售' : '未售') + '</span>';
+    if (item.sold) {
+      badgesHtml += '<span class="badge ' + (item.paid ? 'b-paid' : 'b-unpaid') + '">' + (item.paid ? '已付' : '未付') + '</span>';
+      badgesHtml += '<span class="badge ' + (item.shipped ? 'b-ship' : 'b-noship') + '">' + (item.shipped ? '已发' : '未发') + '</span>';
+    }
+    badgesHtml += '<span class="badge ' + (item.xhs ? 'b-xon' : 'b-xoff') + '">' + (item.xhs ? '📕上架' : '未上架') + '</span>';
+    parts.push(
+      '<div class="gi">' +
+        '<span class="gi-num">#' + item.num + '</span>' +
+        '<span class="gi-price">' + item.price + 'r</span>' +
+        imgHtml +
+        '<div class="gi-body">' +
+          '<div class="gi-badges">' + badgesHtml + '</div>' +
+          '<div class="gi-acts">' +
+            '<button class="btn btn-sm ' + (item.sold ? 'btn-p' : 'btn-s') + '" onclick="event.stopPropagation();toggleSold(\'' + item.id + '\')">' + (item.sold ? '✅售' : '标售') + '</button>' +
+            '<button class="btn btn-sm ' + (item.xhs ? 'btn-p' : 'btn-s') + '" onclick="event.stopPropagation();toggleXhs(\'' + item.id + '\')">' + (item.xhs ? '📕' : '上架📕') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+  grid.innerHTML = parts.join('');
+}
+function toggleSold(id) {
+  var item = state.items.find(function(i) { return i.id === id; });
+  if (!item) return;
+  item.sold = !item.sold;
+  if (!item.sold) { item.paid = false; item.shipped = false; }
+  saveState();
+  renderShipGrid();
+}
+function toggleXhs(id) {
+  var item = state.items.find(function(i) { return i.id === id; });
+  if (!item) return;
+  item.xhs = !item.xhs;
+  saveState();
+  renderShipGrid();
+}
+// ==================== Item Modal ====================
+async function openItemModal(id) {
+  var item = state.items.find(function(i) { return i.id === id; });
+  if (!item) return;
+  currentItemId = id;
+  var imgData = await getImageData(id);
+  document.getElementById('modalItemImg').src = imgData || '';
+  document.getElementById('modalItemNum').value = item.num;
+  document.getElementById('modalItemPrice').value = item.price;
+  document.getElementById('modalItemInfo').value = item.w + '×' + item.h + ' · ' + item.date;
+  document.getElementById('modalSold').value = item.sold ? '1' : '0';
+  document.getElementById('modalPaid').value = item.paid ? '1' : '0';
+  document.getElementById('modalShipped').value = item.shipped ? '1' : '0';
+  document.getElementById('modalXhs').value = item.xhs ? '1' : '0';
+  document.getElementById('modalItemNote').value = item.note || '';
+  document.getElementById('itemDetailModal').classList.add('on');
+}
+function closeItemModal() {
+  document.getElementById('itemDetailModal').classList.remove('on');
+  currentItemId = null;
+}
+function saveItemModal() {
+  var item = state.items.find(function(i) { return i.id === currentItemId; });
+  if (!item) return;
+  item.num = parseInt(document.getElementById('modalItemNum').value) || item.num;
+  item.price = parseInt(document.getElementById('modalItemPrice').value) || 0;
+  item.sold = document.getElementById('modalSold').value === '1';
+  item.paid = document.getElementById('modalPaid').value === '1';
+  item.shipped = document.getElementById('modalShipped').value === '1';
+  item.xhs = document.getElementById('modalXhs').value === '1';
+  item.note = document.getElementById('modalItemNote').value.trim();
+  saveState();
+  closeItemModal();
+  renderShipGrid();
+  showToast('已保存', 'ok');
+}
+async function downloadItemImage() {
+  var imgData = await getImageData(currentItemId);
+  if (!imgData) { showToast('无图片', 'er'); return; }
+  var a = document.createElement('a');
+  a.href = imgData;
+  a.download = 'item_' + currentItemId + '.png';
+  a.click();
+}
+async function deleteItem() {
+  if (!confirm('确定删除这张商品？')) return;
+  await removeImage(currentItemId);
+  state.items = state.items.filter(function(i) { return i.id !== currentItemId; });
+  saveState();
+  closeItemModal();
+  renderFolders();
+  renderShipGrid();
+  showToast('已删除', 'in');
+}
+// ==================== Inspiration ====================
+function handleInspoUpload(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    inspoUploadedImage = e.target.result;
+    document.getElementById('inspoUploadZone').innerHTML = '<img src="' + inspoUploadedImage + '" style="max-height:120px;border-radius:6px;"/>';
+  };
+  reader.readAsDataURL(file);
+}
+function resetInspoForm() {
+  inspoUploadedImage = null;
+  document.getElementById('inspoDescInput').value = '';
+  document.getElementById('inspoTagsInput').value = '';
+  document.getElementById('inspoUploadZone').innerHTML = '<div class="utx">点击上传参考图</div>';
+  document.getElementById('inspoFileInput').value = '';
+}
+async function saveInspo() {
+  var desc = document.getElementById('inspoDescInput').value.trim();
+  if (!desc) { showToast('请填描述', 'er'); return; }
+  var id = generateId();
+  var tags = document.getElementById('inspoTagsInput').value.split(/[,，、]+/).map(function(t) { return t.trim(); }).filter(Boolean);
+  var item = {
+    id: id,
+    desc: desc,
+    tags: tags,
+    hasImg: !!inspoUploadedImage,
+    addedAt: new Date().toISOString()
+  };
+  if (inspoUploadedImage) await putImage('inspo_' + id, inspoUploadedImage);
+  state.inspos.push(item);
+  saveState();
+  resetInspoForm();
+  renderInspoList();
+  showToast('✅ 已存入', 'ok');
+}
+async function renderInspoList() {
+  var container = document.getElementById('inspoListContainer');
+  var countLabel = document.getElementById('inspoCountLabel');
+  countLabel.textContent = state.inspos.length ? '共 ' + state.inspos.length + ' 条' : '';
+  if (!state.inspos.length) {
+    container.innerHTML = '<div class="empty"><div class="eic">🎬</div><p>灵感库为空，录入第一条吧！</p></div>';
+    return;
+  }
+  var parts = [];
+  for (var i = 0; i < state.inspos.length; i++) {
+    var item = state.inspos[i];
+    var imgData = item.hasImg ? await getImageData('inspo_' + item.id) : null;
+    var imgHtml = imgData ? '<img src="' + imgData + '" style="width:80px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;"/>' : '';
+    var tagsHtml = item.tags.map(function(t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('');
+    parts.push(
+      '<div class="inspo">' +
+        '<div style="display:flex;gap:10px;align-items:flex-start;">' +
+          imgHtml +
+          '<div style="flex:1;">' +
+            '<div style="font-size:13px;margin-bottom:4px;">' + escapeHtml(item.desc) + '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:3px;">' + tagsHtml + '</div>' +
+          '</div>' +
+          '<button class="btn btn-d btn-sm" onclick="deleteInspo(\'' + item.id + '\')">🗑️</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+  container.innerHTML = parts.join('');
+}
+async function deleteInspo(id) {
+  if (!confirm('删除这条灵感？')) return;
+  var item = state.inspos.find(function(i) { return i.id === id; });
+  if (item && item.hasImg) await removeImage('inspo_' + id);
+  state.inspos = state.inspos.filter(function(i) { return i.id !== id; });
+  saveState();
+  renderInspoList();
+  showToast('已删除', 'in');
+}
+// ==================== AI Features ====================
+async function handleAiAnalyze(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var imageData = await readFileAsDataURL(file);
+  document.getElementById('aiAnalyzeZone').innerHTML = '<img src="' + imageData + '" style="max-height:150px;border-radius:6px;"/>';
+  document.getElementById('aiAnalyzeResult').innerHTML = '<span class="sp"></span> AI分析中...';
+  try {
+    var result = await callAI([{
+      role: 'user',
+      content: [{
+        type: 'text',
+        text: '你是专业AI动图制作顾问。分析这张图片，推荐3-5种适合做微动视频的效果。JSON输出：{"suggestions":[{"effect":"动效名称","desc":"具体怎么做","difficulty":"简单/中等/复杂","tools":"推荐工具"}]}'
+      }, {
+        type: 'image_url',
+        image_url: { url: imageData }
+      }]
+    }], true);
+    var parsed = JSON.parse(result.match(/\{[\s\S]*\}/)[0]);
+    var html = '';
+    var suggestions = parsed.suggestions || [];
+    for (var i = 0; i < suggestions.length; i++) {
+      var s = suggestions[i];
+      var eff = escapeHtml(s.effect);
+      var dsc = escapeHtml(s.desc);
+      var diff = escapeHtml(s.difficulty);
+      var tools = escapeHtml(s.tools);
+      html += '<div class="inspo" style="margin-top:8px;">' +
+        '<div style="font-size:13px;"><strong>#' + (i + 1) + ' ' + eff + '</strong></div>' +
+        '<div style="font-size:12px;color:var(--t2);margin-top:4px;">' + dsc + '</div>' +
+        '<div style="font-size:11px;color:var(--t3);margin-top:4px;">难度: ' + diff + ' · 工具: ' + tools + '</div>' +
+        '<button class="btn btn-sm btn-s" style="margin-top:6px;" onclick="adoptSuggestion(this)" data-eff="' + eff + '" data-desc="' + dsc + '">✅ 采纳到灵感库</button>' +
+        '</div>';
+    }
+    document.getElementById('aiAnalyzeResult').innerHTML = html;
+  } catch (e) {
+    document.getElementById('aiAnalyzeResult').innerHTML = '<span style="color:var(--ng);">分析失败: ' + e.message + '</span>';
+  }
+  event.target.value = '';
+}
+function adoptSuggestion(btn) {
+  var effect = btn.getAttribute('data-eff');
+  var desc = btn.getAttribute('data-desc');
+  var id = generateId();
+  state.inspos.push({
+    id: id,
+    desc: effect + ' - ' + desc,
+    tags: [effect],
+    hasImg: false,
+    addedAt: new Date().toISOString()
+  });
+  saveState();
+  renderInspoList();
+  showToast('✅ "' + effect + '" 已采纳', 'ok');
+}
+async function aiPickImages() {
+  var unsold = state.items.filter(function(i) { return !i.sold; });
+  if (!unsold.length) { showToast('没有未售出图', 'er'); return; }
+  var btn = document.getElementById('aiPickBtn');
+  btn.innerHTML = '<span class="sp"></span> 分析中...';
+  btn.disabled = true;
+  try {
+    var descs = '';
+    var count = Math.min(unsold.length, 20);
+    for (var i = 0; i < count; i++) {
+      descs += '[' + (i + 1) + '] #' + unsold[i].num + ' ' + unsold[i].w + '×' + unsold[i].h + ' ' + unsold[i].date + '\n';
+    }
+    var ctx = '';
+    if (state.inspos.length) {
+      ctx = '\n灵感库已有：';
+      state.inspos.forEach(function(ins) { ctx += ins.desc + '、'; });
+    }
+    var result = await callAI([{
+      role: 'user',
+      content: '你是AI动图制作顾问。未售出库存：\n' + descs + ctx + '\n\n推荐最适合做微动视频的5张，给具体动效建议。JSON：{"picks":[{"index":序号,"reason":"原因","effect":"建议动效"}]}'
+    }]);
+    var parsed = JSON.parse(result.match(/\{[\s\S]*\}/)[0]);
+    var html = '<div class="card"><div class="card-t">🎯 AI推荐</div>';
+    var picks = parsed.picks || [];
+    for (var j = 0; j < picks.length; j++) {
+      var pick = picks[j];
+      var idx = pick.index - 1;
+      if (idx < 0 || idx >= unsold.length) continue;
+      var item = unsold[idx];
+      html += '<div class="inspo">' +
+        '<strong>#' + item.num + '</strong> (' + item.date + ' ' + item.w + '×' + item.h + ')' +
+        '<div style="font-size:12px;color:var(--t2);margin-top:4px;">💡 ' + escapeHtml(pick.reason) + '</div>' +
+        '<div style="font-size:12px;color:var(--ac);margin-top:2px;">🎬 ' + escapeHtml(pick.effect) + '</div>' +
+        '</div>';
+    }
+    html += '</div>';
+    document.getElementById('aiPickResult').innerHTML = html;
+  } catch (e) {
+    document.getElementById('aiPickResult').innerHTML = '<span style="color:var(--ng);">失败: ' + e.message + '</span>';
+  } finally {
+    btn.innerHTML = '🎯 AI帮我挑图';
+    btn.disabled = false;
+  }
+}
+// ==================== Data Import/Export ====================
+async function exportAll() {
+  if (!state.items.length && !state.inspos.length) {
+    showToast('无数据', 'er');
+    return;
+  }
+  showToast('打包中...', 'in');
+  var allImages = await getAllImagesFromDB();
+  var imageMap = {};
+  allImages.forEach(function(img) { imageMap[img.id] = img.data; });
+  var exportData = {
+    version: '2.0',
+    exportedAt: new Date().toISOString(),
+    items: state.items,
+    inspos: state.inspos,
+    images: imageMap
+  };
+  var blob = new Blob([JSON.stringify(exportData)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bear_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  showToast('✅ 已导出', 'ok');
+}
+async function importAll(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  showToast('导入中...', 'in');
+  var reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      var importItems = data.items || [];
+      var importInspos = data.inspos || [];
+      var importImages = data.images || {};
+      var existItemIds = {};
+      state.items.forEach(function(i) { existItemIds[i.id] = true; });
+      var existInspoIds = {};
+      state.inspos.forEach(function(i) { existInspoIds[i.id] = true; });
+      var added = 0;
+      for (var i = 0; i < importItems.length; i++) {
+        var item = importItems[i];
+        if (!existItemIds[item.id]) {
+          state.items.push(item);
+          if (importImages[item.id]) await putImage(item.id, importImages[item.id]);
+          added++;
+        }
+      }
+      for (var j = 0; j < importInspos.length; j++) {
+        var inspo = importInspos[j];
+        if (!existInspoIds[inspo.id]) {
+          state.inspos.push(inspo);
+          if (inspo.hasImg && importImages['inspo_' + inspo.id]) {
+            await putImage('inspo_' + inspo.id, importImages['inspo_' + inspo.id]);
+          }
+          added++;
+        }
+      }
+      saveState();
+      renderFolders();
+      renderShipGrid();
+      renderInspoList();
+      showToast('✅ 新增 ' + added + ' 条', 'ok');
+    } catch (err) {
+      showToast('失败: ' + err.message, 'er');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+async function clearAllData() {
+  if (!confirm('⚠️ 确定清空所有数据？不可恢复！')) return;
+  if (!confirm('再次确认：真的要删除？')) return;
+  var allImages = await getAllImagesFromDB();
+  for (var i = 0; i < allImages.length; i++) {
+    await removeImage(allImages[i].id);
+  }
+  state.items = [];
+  state.inspos = [];
+  activeFolder = '';
+  saveState();
+  renderFolders();
+  renderShipGrid();
+  renderInspoList();
+  showToast('已清空', 'in');
+}
+function escapeHtml(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+// ==================== Start ====================
+init();
+</script>
+</body>
+</html>
