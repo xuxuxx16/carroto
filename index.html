@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐻 小熊工作台</title>
+<style>
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-card: #1a1a2e;
+  --bg-input: #16213e;
+  --border: #2a2a4a;
+  --border-focus: #f59e0b;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-glow: rgba(245, 158, 11, 0.3);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --sold: #10b981;
+  --unsold: #64748b;
+  --paid: #3b82f6;
+  --unpaid: #ef4444;
+  --shipped: #10b981;
+  --unshipped: #f59e0b;
+  --xhs-on: #ff2442;
+  --xhs-off: #64748b;
+  --tag-bg: rgba(245, 158, 11, 0.15);
+  --tag-border: rgba(245, 158, 11, 0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6;}
+.app{max-width:960px;margin:0 auto;padding:16px;}
+.header{text-align:center;padding:20px 0 16px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.header h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#fbbf24,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.header p{color:var(--text-muted);font-size:13px;}
+.tabs{display:flex;gap:4px;background:var(--bg-secondary);border-radius:12px;padding:4px;margin-bottom:20px;overflow-x:auto;}
+.tab{flex:1;min-width:60px;padding:9px 12px;border:none;background:transparent;color:var(--text-secondary);font-size:12px;font-weight:500;border-radius:8px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab:hover{color:var(--text-primary);background:var(--bg-card);}
+.tab.on{background:var(--accent);color:#000;box-shadow:0 2px 8px var(--accent-glow);}
+.pane{display:none;}.pane.on{display:block;}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;}
+.card-t{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:4px;}
+.fr{display:flex;gap:10px;}.fr .fg{flex:1;}
+input[type="text"],input[type="password"],input[type="number"],textarea,select{width:100%;padding:9px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px;outline:none;transition:border-color .2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-glow);}
+textarea{resize:vertical;min-height:70px;font-family:inherit;}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;}
+.btn{padding:9px 18px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.btn-p{background:var(--accent);color:#000;}.btn-p:hover{background:var(--accent-hover);box-shadow:0 2px 12px var(--accent-glow);}
+.btn-p:disabled{opacity:.5;cursor:not-allowed;}
+.btn-s{background:var(--bg-input);color:var(--text-primary);border:1px solid var(--border);}.btn-s:hover{border-color:var(--text-muted);}
+.btn-d{background:transparent;color:var(--danger);border:1px solid var(--danger);}.btn-d:hover{background:rgba(239,68,68,.1);}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.bg{display:flex;gap:8px;flex-wrap:wrap;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.toast-c{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;}
+.toast{padding:10px 18px;border-radius:8px;font-size:13px;color:#fff;animation:sIn .3s ease;max-width:300px;}
+.toast.ok{background:var(--success);}.toast.er{background:var(--danger);}.toast.in{background:var(--accent);color:#000;}
+@keyframes sIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.status-dot.on{background:var(--success);box-shadow:0 0 6px var(--success);}
+.status-dot.off{background:var(--danger);}
+.status-dot.ld{background:var(--warning);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.st{font-size:12px;display:flex;align-items:center;gap:5px;margin-top:6px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;}
+.b-sold{background:rgba(16,185,129,.15);color:var(--sold);border:1px solid rgba(16,185,129,.3);}
+.b-unsold{background:rgba(100,116,139,.15);color:var(--unsold);border:1px solid rgba(100,116,139,.3);}
+.b-paid{background:rgba(59,130,246,.15);color:var(--paid);border:1px solid rgba(59,130,246,.3);}
+.b-unpaid{background:rgba(239,68,68,.15);color:var(--unpaid);border:1px solid rgba(239,68,68,.3);}
+.b-shipped{background:rgba(16,185,129,.15);color:var(--shipped);border:1px solid rgba(16,185,129,.3);}
+.b-unshipped{background:rgba(245,158,11,.15);color:var(--unshipped);border:1px solid rgba(245,158,11,.3);}
+.b-xhs-on{background:rgba(255,36,66,.15);color:var(--xhs-on);border:1px solid rgba(255,36,66,.3);}
+.b-xhs-off{background:rgba(100,116,139,.15);color:var(--xhs-off);border:1px solid rgba(100,116,139,.3);}
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:30px 16px;text-align:center;cursor:pointer;transition:all .2s;}
+.upload-zone:hover{border-color:var(--accent);background:rgba(245,158,11,.05);}
+.upload-zone .ic{font-size:40px;margin-bottom:6px;}
+.upload-zone .tx{color:var(--text-muted);font-size:13px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px;}
+.item{background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:all .2s;position:relative;}
+.item:hover{border-color:var(--accent);transform:translateY(-1px);}
+.item img{width:100%;height:140px;object-fit:cover;display:block;cursor:pointer;}
+.item-info{padding:8px;}
+.item-num{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.7);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+.item-price{position:absolute;top:6px;right:6px;background:var(--accent);color:#000;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
+.item-badges{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px;}
+.item-actions{display:flex;gap:3px;flex-wrap:wrap;}
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center;}
+.filter-bar select{width:auto;min-width:100px;padding:6px 28px 6px 10px;font-size:12px;}
+.stats{display:flex;gap:14px;padding:10px 14px;background:var(--bg-secondary);border-radius:8px;margin-bottom:14px;font-size:12px;color:var(--text-secondary);flex-wrap:wrap;}
+.stats strong{color:var(--text-primary);}
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.on{display:flex;}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;}
+.modal-t{font-size:17px;font-weight:600;margin-bottom:14px;}
+.modal-a{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+.modal img{width:100%;max-height:350px;object-fit:contain;border-radius:8px;margin-bottom:12px;}
+.inspo-item{background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;transition:border-color .2s;}
+.inspo-item:hover{border-color:var(--accent);}
+.tag{padding:2px 8px;background:var(--tag-bg);border:1px solid var(--tag-border);border-radius:16px;font-size:11px;color:#fbbf24;cursor:pointer;transition:all .2s;}
+.tag:hover,.tag.on{background:var(--accent);color:#000;border-color:var(--accent);}
+.empty{text-align:center;padding:40px 16px;color:var(--text-muted);}
+.empty .eic{font-size:48px;margin-bottom:8px;}
+@media(max-width:640px){.fr{flex-direction:column;gap:0;}.header h1{font-size:20px;}.tab{padding:7px 8px;font-size:11px;}.bg{flex-direction:column;}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}.item img{height:110px;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <h1>🐻 小熊工作台</h1>
+    <p>发货管理 · 动图灵感库 · AI辅助</p>
+  </header>
+  <nav class="tabs">
+    <button class="tab on" onclick="sw('api',this)">⚙️ API</button>
+    <button class="tab" onclick="sw('ship',this)">📦 发货台</button>
+    <button class="tab" onclick="sw('inspo',this)">🎬 灵感库</button>
+    <button class="tab" onclick="sw('data',this)">💾 数据</button>
+  </nav>
+  <!-- API -->
+  <div id="p-api" class="pane on">
+    <div class="card">
+      <div class="card-t">⚙️ API设置</div>
+      <div class="fg"><label>API地址</label><input type="text" id="apiUrl" placeholder="https://api.deepseek.com/v1"/></div>
+      <div class="fg"><label>API Key</label><input type="password" id="apiKey" placeholder="仅存本地"/></div>
+      <div class="bg"><button class="btn btn-p" onclick="connApi()">🔗 连接</button><button class="btn btn-s" onclick="saveApi()">💾 保存</button></div>
+      <div class="st" id="apiSt"><span class="status-dot off"></span><span>未连接</span></div>
+    </div>
+    <div class="card" id="mdCard" style="display:none">
+      <div class="card-t">🤖 模型</div>
+      <div class="fg"><label>视觉模型</label><select id="vMd"><option value="">--选择--</option></select></div>
+      <div class="fg"><label>文本模型</label><select id="tMd"><option value="">--选择--</option></select></div>
+      <button class="btn btn-p" onclick="saveMd()">✅ 确认</button>
+    </div>
+  </div>
+  <!-- Shipping -->
+  <div id="p-ship" class="pane">
+    <div class="card">
+      <div class="card-t">📦 上架商品</div>
+      <div class="upload-zone" id="shipUpZone" onclick="document.getElementById('shipUpIn').click()">
+        <div class="ic">📦</div>
+        <div class="tx">点击批量上传图片（自动识别尺寸定价）</div>
+      </div>
+      <input type="file" id="shipUpIn" accept="image/*" multiple style="display:none" onchange="shipUpload(event)"/>
+    </div>
+    <div class="filter-bar">
+      <select id="fSold" onchange="renderShip()"><option value="">售出状态</option><option value="unsold">未售出</option><option value="sold">已售出</option></select>
+      <select id="fPaid" onchange="renderShip()"><option value="">付款状态</option><option value="unpaid">未付款</option><option value="paid">已付款</option></select>
+      <select id="fShipped" onchange="renderShip()"><option value="">发货状态</option><option value="unshipped">未发货</option><option value="shipped">已发货</option></select>
+      <select id="fXhs" onchange="renderShip()"><option value="">小红书</option><option value="on">已上架</option><option value="off">未上架</option></select>
+      <select id="fDate" onchange="renderShip()"><option value="">全部日期</option></select>
+    </div>
+    <div class="stats" id="shipStats"></div>
+    <div class="grid" id="shipGrid"><div class="empty"><div class="eic">📦</div><p>还没有商品，上传图片开始吧！</p></div></div>
+  </div>
+  <!-- Inspiration -->
+  <div id="p-inspo" class="pane">
+    <div class="card">
+      <div class="card-t">🎬 录入动图灵感</div>
+      <div class="fr">
+        <div class="fg"><label>动作/效果描述</label><input type="text" id="inspoDesc" placeholder="如：风吹发丝、回头微笑、花瓣飘落..."/></div>
+      </div>
+      <div class="fg"><label>参考图（可选）</label>
+        <div class="upload-zone" id="inspoUpZone" onclick="document.getElementById('inspoUpIn').click()" style="padding:16px;">
+          <div class="tx">点击上传参考图</div>
+        </div>
+        <input type="file" id="inspoUpIn" accept="image/*" style="display:none" onchange="inspoUpload(event)"/>
+      </div>
+      <div class="fg"><label>标签（逗号分隔）</label><input type="text" id="inspoTags" placeholder="微动, 风吹, 发丝..."/></div>
+      <div class="bg">
+        <button class="btn btn-p" onclick="addInspo()">✅ 存入灵感库</button>
+        <button class="btn btn-s" onclick="resetInspo()">🔄 清空</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">🤖 AI动图建议</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">上传一张图，AI告诉你适合做什么动图效果</p>
+      <div class="upload-zone" id="aiInspoZone" onclick="document.getElementById('aiInspoIn').click()" style="padding:16px;">
+        <div class="tx">点击上传图片让AI分析</div>
+      </div>
+      <input type="file" id="aiInspoIn" accept="image/*" style="display:none" onchange="aiInspoUpload(event)"/>
+      <div id="aiInspoResult" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-t">🎯 AI推荐适合做动图的库存</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">从你的未售出库存中，AI挑选最适合做动图的图片</p>
+      <button class="btn btn-p" onclick="aiRecommend()" id="aiRecBtn">🎯 AI帮我挑图</button>
+      <div id="aiRecResult" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-t">📚 灵感库 <span id="inspoCount" style="color:var(--text-muted);font-size:12px;font-weight:400;"></span></div>
+      <div id="inspoList"><div class="empty"><div class="eic">🎬</div><p>灵感库为空，录入第一条吧！</p></div></div>
+    </div>
+  </div>
+  <!-- Data -->
+  <div id="p-data" class="pane">
+    <div class="card"><div class="card-t">💾 导出</div><p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">导出所有数据（含图片）</p><button class="btn btn-p" onclick="expAll()">📤 导出数据包</button></div>
+    <div class="card"><div class="card-t">📥 导入</div><button class="btn btn-p" onclick="document.getElementById('impIn').click()">📥 选择文件</button><input type="file" id="impIn" accept=".json" style="display:none" onchange="impAll(event)"/></div>
+    <div class="card"><div class="card-t" style="color:var(--danger);">⚠️ 清空</div><button class="btn btn-d" onclick="clearAll()">🗑️ 清空所有数据</button></div>
+  </div>
+</div>
+<!-- Item Detail Modal -->
+<div class="modal-bg" id="itemModal">
+  <div class="modal">
+    <div class="modal-t">📌 商品详情</div>
+    <img id="imImg" src="" alt=""/>
+    <div class="fr" style="margin-bottom:8px;">
+      <div class="fg"><label>编号</label><input type="text" id="imNum" readonly/></div>
+      <div class="fg"><label>价格(r)</label><input type="number" id="imPrice" min="0" step="1"/></div>
+    </div>
+    <div class="fr" style="margin-bottom:8px;">
+      <div class="fg"><label>售出</label><select id="imSold"><option value="0">未售出</option><option value="1">已售出</option></select></div>
+      <div class="fg"><label>付款</label><select id="imPaid"><option value="0">未付款</option><option value="1">已付款</option></select></div>
+    </div>
+    <div class="fr" style="margin-bottom:8px;">
+      <div class="fg"><label>发货</label><select id="imShipped"><option value="0">未发货</option><option value="1">已发货</option></select></div>
+      <div class="fg"><label>小红书</label><select id="imXhs"><option value="0">未上架</option><option value="1">已上架</option></select></div>
+    </div>
+    <div class="fg"><label>备注</label><input type="text" id="imNote" placeholder="备注..."/></div>
+    <div class="modal-a">
+      <button class="btn btn-s btn-sm" onclick="dlItem()">⬇️ 下载原图</button>
+      <button class="btn btn-d btn-sm" onclick="delItem()">🗑️ 删除</button>
+      <button class="btn btn-s" onclick="closeIM()">取消</button>
+      <button class="btn btn-p" onclick="saveIM()">保存</button>
+    </div>
+  </div>
+</div>
+<div class="toast-c" id="toastC"></div><script>
+// ==================== State & DB ====================
+const DB='BearWorkshopDB',DBV=1,IMG_STORE='images';
+let db=null,S={items:[],inspos:[],api:{url:'',key:'',vMd:'',tMd:''}},curItemId=null,inspoImgData=null;
+function odb(){return new Promise((ok,no)=>{const r=indexedDB.open(DB,DBV);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains(IMG_STORE))d.createObjectStore(IMG_STORE,{keyPath:'id'});};r.onsuccess=e=>{db=e.target.result;ok();};r.onerror=e=>no(e.target.error);})}
+function sImg(id,data){return new Promise((ok,no)=>{const t=db.transaction(IMG_STORE,'readwrite');t.objectStore(IMG_STORE).put({id,data});t.oncomplete=()=>ok();t.onerror=e=>no(e.target.error);})}
+function gImg(id){return new Promise((ok,no)=>{const t=db.transaction(IMG_STORE,'readonly'),r=t.objectStore(IMG_STORE).get(id);r.onsuccess=()=>ok(r.result?r.result.data:null);r.onerror=e=>no(e.target.error);})}
+function dImg(id){return new Promise((ok,no)=>{const t=db.transaction(IMG_STORE,'readwrite');t.objectStore(IMG_STORE).delete(id);t.oncomplete=()=>ok();t.onerror=e=>no(e.target.error);})}
+function aImg(){return new Promise((ok,no)=>{const t=db.transaction(IMG_STORE,'readonly'),r=t.objectStore(IMG_STORE).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=e=>no(e.target.error);})}
+function gid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
+// ==================== Init ====================
+async function init(){await odb();ldS();rApi();renderShip();renderInspo();updDates();}
+function ldS(){try{const s=localStorage.getItem('bear_ws');if(s){const p=JSON.parse(s);S.items=p.items||[];S.inspos=p.inspos||[];}const a=localStorage.getItem('bear_ws_api');if(a)S.api=JSON.parse(a);}catch(e){console.error(e);}}
+function svS(){localStorage.setItem('bear_ws',JSON.stringify({items:S.items,inspos:S.inspos}));}
+function rApi(){document.getElementById('apiUrl').value=S.api.url||'';document.getElementById('apiKey').value=S.api.key||'';if(S.api.url&&S.api.key)uSt('on',`视觉:${S.api.vMd||'未选'} · 文本:${S.api.tMd||'未选'}`);}
+// ==================== Tabs & Toast ====================
+function sw(id,b){document.querySelectorAll('.pane').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');b.classList.add('on');if(id==='ship'){renderShip();updDates();}}
+function toast(m,t='in'){const c=document.getElementById('toastC'),e=document.createElement('div');e.className=`toast ${t}`;e.textContent=m;c.appendChild(e);setTimeout(()=>{e.style.opacity='0';setTimeout(()=>e.remove(),300);},3000);}
+// ==================== API ====================
+function uSt(s,t){document.getElementById('apiSt').innerHTML=`<span class="status-dot ${s==='on'?'on':s==='ld'?'ld':'off'}"></span><span>${t}</span>`;}
+async function connApi(){
+  const u=document.getElementById('apiUrl').value.trim(),k=document.getElementById('apiKey').value.trim();
+  if(!u||!k){toast('填写API信息','er');return;}uSt('ld','连接中...');
+  try{const r=await fetch(u.replace(/\/+$/,'')+'/models',{headers:{'Authorization':`Bearer ${k}`}});if(!r.ok)throw new Error(`HTTP ${r.status}`);const d=await r.json(),ms=(d.data||d.models||[]).map(m=>m.id||m.name).sort();if(!ms.length)throw new Error('无模型');const v=document.getElementById('vMd'),t=document.getElementById('tMd');v.innerHTML=t.innerHTML='<option value="">--选择--</option>';ms.forEach(n=>{v.innerHTML+=`<option value="${n}">${n}</option>`;t.innerHTML+=`<option value="${n}">${n}</option>`;});if(S.api.vMd)v.value=S.api.vMd;if(S.api.tMd)t.value=S.api.tMd;document.getElementById('mdCard').style.display='block';uSt('on',`${ms.length}个模型`);toast('连接成功','ok');}
+  catch(e){uSt('off',e.message);toast('失败:'+e.message,'er');}
+}
+function saveApi(){S.api.url=document.getElementById('apiUrl').value.trim();S.api.key=document.getElementById('apiKey').value.trim();localStorage.setItem('bear_ws_api',JSON.stringify(S.api));toast('已保存','ok');}
+function saveMd(){S.api.vMd=document.getElementById('vMd').value;S.api.tMd=document.getElementById('tMd').value;localStorage.setItem('bear_ws_api',JSON.stringify(S.api));uSt('on',`视觉:${S.api.vMd||'未选'} · 文本:${S.api.tMd||'未选'}`);toast('已保存','ok');}
+async function callAI(msgs,vis=false){
+  const md=vis?S.api.vMd:S.api.tMd;if(!md)throw new Error(vis?'选视觉模型':'选文本模型');
+  const r=await fetch(S.api.url.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${S.api.key}`},body:JSON.stringify({model:md,messages:msgs,temperature:.7,max_tokens:2000})});
+  if(!r.ok)throw new Error(`API错误(${r.status})`);return(await r.json()).choices[0].message.content;
+}
+// ==================== Shipping - Upload ====================
+function readF(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=e=>ok(e.target.result);r.onerror=e=>no(e.target.error);r.readAsDataURL(f);})}
+function getImgSize(dataUrl){return new Promise(ok=>{const img=new Image();img.onload=()=>ok({w:img.naturalWidth,h:img.naturalHeight});img.src=dataUrl;})}
+function autoPrice(w,h){const ratio=w/h;if(ratio<0.8)return 4;return 5;}
+async function shipUpload(event){
+  const files=Array.from(event.target.files).filter(f=>f.type.startsWith('image/'));
+  if(!files.length)return;
+  toast(`正在处理${files.length}张...`,'in');
+  const date=new Date().toISOString().slice(0,10);
+  let baseNum=S.items.filter(i=>i.date===date).length+1;
+  for(const f of files){
+    try{
+      const data=await readF(f);
+      const size=await getImgSize(data);
+      const price=autoPrice(size.w,size.h);
+      const id=gid();
+      const item={id,num:baseNum,date,price,w:size.w,h:size.h,sold:false,paid:false,shipped:false,xhs:false,note:'',addedAt:new Date().toISOString()};
+      await sImg(id,data);S.items.push(item);baseNum++;
+    }catch(e){console.error(e);}
+  }
+  svS();renderShip();updDates();
+  toast(`✅ 已上架${files.length}张`,'ok');
+  event.target.value='';
+}
+// ==================== Shipping - Render ====================
+function updDates(){
+  const dates=[...new Set(S.items.map(i=>i.date))].sort().reverse();
+  const sel=document.getElementById('fDate'),cur=sel.value;
+  sel.innerHTML='<option value="">全部日期</option>'+dates.map(d=>`<option value="${d}">${d}</option>`).join('');
+  if(cur)sel.value=cur;
+}
+function getFiltered(){
+  let list=S.items;
+  const fs=document.getElementById('fSold').value,fp=document.getElementById('fPaid').value,fh=document.getElementById('fShipped').value,fx=document.getElementById('fXhs').value,fd=document.getElementById('fDate').value;
+  if(fs==='sold')list=list.filter(i=>i.sold);if(fs==='unsold')list=list.filter(i=>!i.sold);
+  if(fp==='paid')list=list.filter(i=>i.paid);if(fp==='unpaid')list=list.filter(i=>!i.paid);
+  if(fh==='shipped')list=list.filter(i=>i.shipped);if(fh==='unshipped')list=list.filter(i=>!i.shipped);
+  if(fx==='on')list=list.filter(i=>i.xhs);if(fx==='off')list=list.filter(i=>!i.xhs);
+  if(fd)list=list.filter(i=>i.date===fd);
+  return list;
+}
+async function renderShip(){
+  const list=getFiltered(),g=document.getElementById('shipGrid');
+  const total=S.items.length,sold=S.items.filter(i=>i.sold).length,unsold=total-sold;
+  const paid=S.items.filter(i=>i.paid).length,revenue=S.items.filter(i=>i.paid).reduce((s,i)=>s+i.price,0);
+  const xhsOn=S.items.filter(i=>i.xhs).length;
+  document.getElementById('shipStats').innerHTML=`<span>总计:<strong>${total}</strong></span><span>已售:<strong style="color:var(--sold);">${sold}</strong></span><span>未售:<strong>${unsold}</strong></span><span>已收款:<strong style="color:var(--paid);">${paid}</strong></span><span>收入:<strong style="color:var(--accent);">${revenue}r</strong></span><span style="color:var(--xhs-on);">📕已上架:<strong>${xhsOn}</strong></span>`;
+  if(!list.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1;"><div class="eic">${total?'🔍':'📦'}</div><p>${total?'没有匹配商品':'还没有商品'}</p></div>`;return;}
+  const parts=[];
+  for(const item of list){
+    const img=await gImg(item.id);
+    parts.push(`<div class="item">
+      <span class="item-num">#${item.num}</span>
+      <span class="item-price">${item.price}r</span>
+      ${img?`<img src="${img}" alt="" loading="lazy" onclick="openIM('${item.id}')"/>`:`<div style="height:140px;background:var(--bg-input);cursor:pointer;" onclick="openIM('${item.id}')"></div>`}
+      <div class="item-info">
+        <div class="item-badges">
+          <span class="badge ${item.sold?'b-sold':'b-unsold'}">${item.sold?'已售':'未售'}</span>
+          ${item.sold?`<span class="badge ${item.paid?'b-paid':'b-unpaid'}">${item.paid?'已付':'未付'}</span>`:''}
+          ${item.sold?`<span class="badge ${item.shipped?'b-shipped':'b-unshipped'}">${item.shipped?'已发':'未发'}</span>`:''}
+          <span class="badge ${item.xhs?'b-xhs-on':'b-xhs-off'}">${item.xhs?'📕已上架':'未上架'}</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-sm ${item.sold?'btn-p':'btn-s'}" onclick="toggleSold('${item.id}')">${item.sold?'✅售':'标售'}</button>
+          <button class="btn btn-sm ${item.xhs?'btn-p':'btn-s'}" onclick="toggleXhs('${item.id}')">${item.xhs?'📕':'上架'}</button>
+        </div>
+      </div>
+    </div>`);
+  }
+  g.innerHTML=parts.join('');
+}
+function toggleSold(id){const i=S.items.find(x=>x.id===id);if(i){i.sold=!i.sold;if(!i.sold){i.paid=false;i.shipped=false;}svS();renderShip();}}
+function toggleXhs(id){const i=S.items.find(x=>x.id===id);if(i){i.xhs=!i.xhs;svS();renderShip();}}
+// ==================== Item Modal ====================
+async function openIM(id){
+  const i=S.items.find(x=>x.id===id);if(!i)return;curItemId=id;
+  document.getElementById('imImg').src=await gImg(id)||'';
+  document.getElementById('imNum').value=`#${i.num} (${i.date}) ${i.w}x${i.h}`;
+  document.getElementById('imPrice').value=i.price;
+  document.getElementById('imSold').value=i.sold?'1':'0';
+  document.getElementById('imPaid').value=i.paid?'1':'0';
+  document.getElementById('imShipped').value=i.shipped?'1':'0';
+  document.getElementById('imXhs').value=i.xhs?'1':'0';
+  document.getElementById('imNote').value=i.note||'';
+  document.getElementById('itemModal').classList.add('on');
+}
+function closeIM(){document.getElementById('itemModal').classList.remove('on');curItemId=null;}
+function saveIM(){
+  const i=S.items.find(x=>x.id===curItemId);if(!i)return;
+  i.price=parseInt(document.getElementById('imPrice').value)||0;
+  i.sold=document.getElementById('imSold').value==='1';
+  i.paid=document.getElementById('imPaid').value==='1';
+  i.shipped=document.getElementById('imShipped').value==='1';
+  i.xhs=document.getElementById('imXhs').value==='1';
+  i.note=document.getElementById('imNote').value.trim();
+  svS();closeIM();renderShip();toast('已保存','ok');
+}
+async function dlItem(){const d=await gImg(curItemId);if(!d){toast('无图片','er');return;}const a=document.createElement('a');a.href=d;a.download=`item_${curItemId}.png`;a.click();}
+async function delItem(){if(!confirm('确定删除？'))return;await dImg(curItemId);S.items=S.items.filter(x=>x.id!==curItemId);svS();closeIM();renderShip();updDates();toast('已删除','in');}
+// ==================== Inspiration ====================
+function inspoUpload(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{inspoImgData=ev.target.result;const z=document.getElementById('inspoUpZone');z.innerHTML=`<img src="${inspoImgData}" style="max-height:120px;border-radius:6px;"/>`};r.readAsDataURL(f);}
+function resetInspo(){inspoImgData=null;document.getElementById('inspoDesc').value='';document.getElementById('inspoTags').value='';document.getElementById('inspoUpZone').innerHTML='<div class="tx">点击上传参考图</div>';document.getElementById('inspoUpIn').value='';}
+async function addInspo(){
+  const desc=document.getElementById('inspoDesc').value.trim();if(!desc){toast('请填描述','er');return;}
+  const id=gid(),item={id,desc,tags:document.getElementById('inspoTags').value.split(/[,，、]+/).map(t=>t.trim()).filter(Boolean),hasImg:!!inspoImgData,addedAt:new Date().toISOString()};
+  if(inspoImgData)await sImg('inspo_'+id,inspoImgData);
+  S.inspos.push(item);svS();resetInspo();renderInspo();toast('✅ 已存入','ok');
+}
+async function renderInspo(){
+  const c=document.getElementById('inspoList');
+  document.getElementById('inspoCount').textContent=S.inspos.length?`共${S.inspos.length}条`:'';
+  if(!S.inspos.length){c.innerHTML='<div class="empty"><div class="eic">🎬</div><p>灵感库为空</p></div>';return;}
+  const parts=[];
+  for(const item of S.inspos){
+    const img=item.hasImg?await gImg('inspo_'+item.id):null;
+    parts.push(`<div class="inspo-item">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        ${img?`<img src="${img}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;"/>`:''}
+        <div style="flex:1;">
+          <div style="font-size:13px;margin-bottom:4px;">${esc(item.desc)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:3px;">${item.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+        </div>
+        <button class="btn btn-d btn-sm" onclick="delInspo('${item.id}')">🗑️</button>
+      </div>
+    </div>`);
+  }
+  c.innerHTML=parts.join('');
+}
+async function delInspo(id){if(!confirm('删除？'))return;await dImg('inspo_'+id);S.inspos=S.inspos.filter(x=>x.id!==id);svS();renderInspo();toast('已删除','in');}
+// ==================== AI Inspiration ====================
+async function aiInspoUpload(e){
+  const f=e.target.files[0];if(!f)return;
+  const data=await readF(f);
+  document.getElementById('aiInspoZone').innerHTML=`<img src="${data}" style="max-height:150px;border-radius:6px;"/>`;
+  document.getElementById('aiInspoResult').innerHTML='<span class="spinner"></span> AI分析中...';
+  try{
+    const r=await callAI([{role:'user',content:[{type:'text',text:`你是专业的AI动图制作顾问。分析这张图片，推荐3-5种适合做微动视频的效果。
+JSON格式输出：
+{"suggestions":[{"effect":"动效名称","desc":"具体描述怎么做","difficulty":"简单/中等/复杂","tools":"推荐工具"}]}`},{type:'image_url',image_url:{url:data}}]}],true);
+    const p=JSON.parse(r.match(/\{[\s\S]*\}/)[0]);
+    let html='';
+    p.suggestions.forEach((s,i)=>{
+      html+=`<div class="inspo-item"><div style="font-size:13px;"><strong>#${i+1} ${esc(s.effect)}</strong></div><div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${esc(s.desc)}</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">难度:${esc(s.difficulty)} · 工具:${esc(s.tools)}</div>
+      <button class="btn btn-sm btn-s" style="margin-top:6px;" onclick="adoptInspo('${esc(s.effect)}','${esc(s.desc)}')">✅ 采纳到灵感库</button></div>`;
+    });
+    document.getElementById('aiInspoResult').innerHTML=html;
+  }catch(e){document.getElementById('aiInspoResult').innerHTML=`<span style="color:var(--danger);">失败:${e.message}</span>`;}
+  e.target.value='';
+}
+function adoptInspo(effect,desc){
+  const id=gid();S.inspos.push({id,desc:`${effect} - ${desc}`,tags:[effect],hasImg:false,addedAt:new Date().toISOString()});
+  svS();renderInspo();toast(`✅ "${effect}" 已采纳`,'ok');
+}
+async function aiRecommend(){
+  const unsold=S.items.filter(i=>!i.sold);
+  if(!unsold.length){toast('没有未售出图','er');return;}
+  const btn=document.getElementById('aiRecBtn');btn.innerHTML='<span class="spinner"></span> 分析中...';btn.disabled=true;
+  try{
+    const descs=unsold.slice(0,20).map((item,i)=>`[${i+1}] #${item.num} ${item.w}x${item.h} ${item.date}`).join('\n');
+    const inspoStr=S.inspos.length?`\n\n灵感库中已有的动效：${S.inspos.map(i=>i.desc).join('、')}`:'';
+    const r=await callAI([{role:'user',content:`你是AI动图制作顾问。以下是未售出的库存图片信息：
+${descs}${inspoStr}
+请根据图片尺寸和构图特点，推荐最适合做成微动视频的5张图，并给出具体动效建议。
+JSON格式：{"picks":[{"index":序号,"reason":"为什么适合做动图","effect":"建议的动效"}]}`}]);
+    const p=JSON.parse(r.match(/\{[\s\S]*\}/)[0]);
+    let html='<div class="card"><div class="card-t">🎯 AI推荐</div>';
+    for(const pick of p.picks||[]){
+      const idx=pick.index-1;if(idx<0||idx>=unsold.length)continue;
+      const item=unsold[idx];
+      html+=`<div class="inspo-item"><strong>#${item.num}</strong> (${item.date} ${item.w}x${item.h})<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">💡 ${esc(pick.reason)}</div><div style="font-size:12px;color:var(--accent);margin-top:2px;">🎬 建议动效：${esc(pick.effect)}</div></div>`;
+    }
+    html+='</div>';
+    document.getElementById('aiRecResult').innerHTML=html;
+  }catch(e){document.getElementById('aiRecResult').innerHTML=`<span style="color:var(--danger);">失败:${e.message}</span>`;}
+  finally{btn.innerHTML='🎯 AI帮我挑图';btn.disabled=false;}
+}
+// ==================== Data ====================
+async function expAll(){
+  if(!S.items.length&&!S.inspos.length){toast('无数据','er');return;}
+  toast('打包中...','in');
+  const imgs=await aImg();const im={};imgs.forEach(i=>{im[i.id]=i.data;});
+  const blob=new Blob([JSON.stringify({v:'1.0',at:new Date().toISOString(),items:S.items,inspos:S.inspos,images:im})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`bear_backup_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  toast('已导出','ok');
+}
+async function impAll(e){
+  const f=e.target.files[0];if(!f)return;toast('导入中...','in');
+  const r=new FileReader();r.onload=async function(ev){
+    try{const d=JSON.parse(ev.target.result),imgs=d.images||{};
+    const exI=new Set(S.items.map(i=>i.id)),exP=new Set(S.inspos.map(i=>i.id));
+    let a=0;
+    for(const item of(d.items||[])){if(!exI.has(item.id)){S.items.push(item);if(imgs[item.id])await sImg(item.id,imgs[item.id]);a++;}}
+    for(const ins of(d.inspos||[])){if(!exP.has(ins.id)){S.inspos.push(ins);if(ins.hasImg&&imgs['inspo_'+ins.id])await sImg('inspo_'+ins.id,imgs['inspo_'+ins.id]);a++;}}
+    svS();renderShip();renderInspo();updDates();toast(`新增${a}条`,'ok');
+    }catch(e){toast('失败:'+e.message,'er');}
+  };r.readAsText(f);e.target.value='';
+}
+async function clearAll(){
+  if(!confirm('⚠️ 确定清空？'))return;if(!confirm('再次确认？'))return;
+  const imgs=await aImg();for(const i of imgs)await dImg(i.id);
+  S.items=[];S.inspos=[];svS();renderShip();renderInspo();updDates();toast('已清空','in');
+}
+function esc(s){if(!s)return'';const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+// ==================== Start ====================
+init();
+</script>
+</body>
+</html>
