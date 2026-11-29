@@ -5,112 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🐻 小熊工作台</title>
 <style>
-:root {
-  --bg1:#0a0a0f; --bg2:#12121a; --bg3:#1a1a2e; --bg4:#16213e;
-  --bd:#2a2a4a; --bdf:#f59e0b;
-  --t1:#e2e8f0; --t2:#94a3b8; --t3:#64748b;
-  --ac:#f59e0b; --ach:#d97706; --acg:rgba(245,158,11,.3);
-  --ok:#10b981; --wn:#f59e0b; --ng:#ef4444;
-  --xhs:#ff2442;
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #0a0a0f; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #0a0a0f; color: #e2e8f0; min-height: 100vh; line-height: 1.6;
 }
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg1);color:var(--t1);min-height:100vh;line-height:1.6;}
-.app{max-width:960px;margin:0 auto;padding:16px;}
-.hd{text-align:center;padding:24px 0 16px;border-bottom:1px solid var(--bd);margin-bottom:20px;}
-.hd h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#fbbf24,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.hd p{color:var(--t3);font-size:13px;margin-top:4px;}
+.app { max-width: 960px; margin: 0 auto; padding: 16px; background: #0a0a0f; min-height: 100vh; }
+/* Header */
+.hd { text-align: center; padding: 24px 0 16px; border-bottom: 1px solid #2a2a4a; margin-bottom: 20px; }
+.hd h1 { font-size: 26px; font-weight: 700; background: linear-gradient(135deg,#f59e0b,#fbbf24,#fcd34d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hd p { color: #64748b; font-size: 13px; margin-top: 4px; }
 /* Tabs */
-.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:20px;overflow-x:auto;}
-.tab{flex:1;min-width:70px;padding:10px 14px;border:none;background:transparent;color:var(--t2);font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;transition:all .2s;white-space:nowrap;}
-.tab:hover{color:var(--t1);background:var(--bg3);}
-.tab.on{background:var(--ac);color:#000;font-weight:600;}
-.pane{display:none;}.pane.on{display:block;}
+.tabs { display: flex; gap: 4px; background: #12121a; border-radius: 12px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+.tab { flex: 1; min-width: 70px; padding: 10px 14px; border: none; background: transparent; color: #94a3b8; font-size: 13px; font-weight: 500; border-radius: 8px; cursor: pointer; transition: all .2s; white-space: nowrap; }
+.tab:hover { color: #e2e8f0; background: #1a1a2e; }
+.tab.on { background: #f59e0b; color: #000; font-weight: 600; }
+.pane { display: none; }
+.pane.on { display: block; }
 /* Card */
-.card{background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px;}
-.card-t{font-size:16px;font-weight:600;margin-bottom:14px;}
-/* Form */
-.fg{margin-bottom:12px;}
-.fg label{display:block;font-size:12px;color:var(--t2);margin-bottom:4px;font-weight:500;}
-.fr{display:flex;gap:10px;}
-.fr .fg{flex:1;}
-input[type="text"],input[type="password"],input[type="number"],textarea,select{
-  width:100%;padding:10px 12px;background:var(--bg4);border:1px solid var(--bd);border-radius:8px;
-  color:var(--t1);font-size:14px;outline:none;transition:border-color .2s;
+.card { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.card-t { font-size: 16px; font-weight: 600; margin-bottom: 14px; color: #e2e8f0; }
+/* Forms */
+.fg { margin-bottom: 12px; }
+.fg label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; font-weight: 500; }
+.fr { display: flex; gap: 10px; }
+.fr .fg { flex: 1; }
+input[type="text"], input[type="password"], input[type="number"], textarea, select {
+  width: 100%; padding: 10px 12px; background: #16213e; border: 1px solid #2a2a4a; border-radius: 8px;
+  color: #e2e8f0; font-size: 14px; outline: none; transition: border-color .2s;
 }
-input:focus,textarea:focus,select:focus{border-color:var(--bdf);box-shadow:0 0 0 3px var(--acg);}
-textarea{resize:vertical;min-height:70px;font-family:inherit;}
-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px;}
+input:focus, textarea:focus, select:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+textarea { resize: vertical; min-height: 70px; font-family: inherit; }
+select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; background-color: #16213e; }
 /* Buttons */
-.btn{padding:9px 18px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
-.btn-p{background:var(--ac);color:#000;}.btn-p:hover{background:var(--ach);}
-.btn-p:disabled{opacity:.5;cursor:not-allowed;}
-.btn-s{background:var(--bg4);color:var(--t1);border:1px solid var(--bd);}.btn-s:hover{border-color:var(--t3);}
-.btn-d{background:transparent;color:var(--ng);border:1px solid var(--ng);}.btn-d:hover{background:rgba(239,68,68,.1);}
-.btn-sm{padding:5px 10px;font-size:11px;}
-.bg{display:flex;gap:8px;flex-wrap:wrap;}
-/* Status */
-.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;}
-.sdot.on{background:var(--ok);}.sdot.off{background:var(--ng);}.sdot.ld{background:var(--wn);animation:pulse 1s infinite;}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
-.stx{font-size:12px;display:flex;align-items:center;gap:5px;margin-top:8px;}
+.btn { padding: 9px 18px; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 5px; }
+.btn-p { background: #f59e0b; color: #000; }
+.btn-p:hover { background: #d97706; box-shadow: 0 2px 12px rgba(245,158,11,.3); }
+.btn-p:disabled { opacity: .5; cursor: not-allowed; }
+.btn-s { background: #16213e; color: #e2e8f0; border: 1px solid #2a2a4a; }
+.btn-s:hover { border-color: #64748b; }
+.btn-d { background: transparent; color: #ef4444; border: 1px solid #ef4444; }
+.btn-d:hover { background: rgba(239,68,68,.1); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.bg { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Status dot */
+.sdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.sdot.c-on { background: #10b981; box-shadow: 0 0 6px #10b981; }
+.sdot.c-off { background: #ef4444; }
+.sdot.c-ld { background: #f59e0b; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+.stx { font-size: 12px; display: flex; align-items: center; gap: 5px; margin-top: 8px; color: #94a3b8; }
 /* Spinner */
-.sp{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:spin .6s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg);}}
+.sp { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,.3); border-top-color: #000; border-radius: 50%; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 /* Toast */
-.tc{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;}
-.tt{padding:10px 18px;border-radius:8px;font-size:13px;color:#fff;animation:sIn .3s;max-width:300px;}
-.tt.ok{background:var(--ok);}.tt.er{background:var(--ng);}.tt.in{background:var(--ac);color:#000;}
-@keyframes sIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.tc { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 6px; }
+.tt { padding: 10px 18px; border-radius: 8px; font-size: 13px; color: #fff; animation: sIn .3s; max-width: 300px; }
+.tt.ok { background: #10b981; }
+.tt.er { background: #ef4444; }
+.tt.in { background: #f59e0b; color: #000; }
+@keyframes sIn { from{transform:translateX(100%);opacity:0;} to{transform:translateX(0);opacity:1;} }
 /* Upload Zone */
-.uz{border:2px dashed var(--bd);border-radius:12px;padding:30px 16px;text-align:center;cursor:pointer;transition:all .2s;}
-.uz:hover{border-color:var(--ac);background:rgba(245,158,11,.05);}
-.uz .uic{font-size:40px;margin-bottom:6px;}
-.uz .utx{color:var(--t3);font-size:13px;}
-/* Badge */
-.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;margin:1px;}
-.b-sold{background:rgba(16,185,129,.15);color:var(--ok);border:1px solid rgba(16,185,129,.3);}
-.b-unsold{background:rgba(100,116,139,.15);color:var(--t3);border:1px solid rgba(100,116,139,.3);}
-.b-paid{background:rgba(59,130,246,.15);color:#3b82f6;border:1px solid rgba(59,130,246,.3);}
-.b-unpaid{background:rgba(239,68,68,.15);color:var(--ng);border:1px solid rgba(239,68,68,.3);}
-.b-ship{background:rgba(16,185,129,.15);color:var(--ok);border:1px solid rgba(16,185,129,.3);}
-.b-noship{background:rgba(245,158,11,.15);color:var(--wn);border:1px solid rgba(245,158,11,.3);}
-.b-xon{background:rgba(255,36,66,.15);color:var(--xhs);border:1px solid rgba(255,36,66,.3);}
-.b-xoff{background:rgba(100,116,139,.15);color:var(--t3);border:1px solid rgba(100,116,139,.3);}
-/* Grid */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px;}
-.gi{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;overflow:hidden;transition:all .2s;position:relative;}
-.gi:hover{border-color:var(--ac);transform:translateY(-1px);}
-.gi img{width:100%;height:150px;object-fit:cover;display:block;cursor:pointer;}
-.gi-num{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.75);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
-.gi-price{position:absolute;top:6px;right:6px;background:var(--ac);color:#000;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;}
-.gi-body{padding:8px;}
-.gi-badges{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px;}
-.gi-acts{display:flex;gap:4px;flex-wrap:wrap;}
-/* Filter */
-.fbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center;}
-.fbar select{width:auto;min-width:100px;padding:6px 28px 6px 10px;font-size:12px;}
+.uz { border: 2px dashed #2a2a4a; border-radius: 12px; padding: 30px 16px; text-align: center; cursor: pointer; transition: all .2s; background: #12121a; }
+.uz:hover { border-color: #f59e0b; background: rgba(245,158,11,.05); }
+.uz .uic { font-size: 40px; margin-bottom: 6px; }
+.uz .utx { color: #64748b; font-size: 13px; }
+/* Badges */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin: 1px; }
+.b-sold { background: rgba(16,185,129,.15); color: #10b981; border: 1px solid rgba(16,185,129,.3); }
+.b-unsold { background: rgba(100,116,139,.15); color: #64748b; border: 1px solid rgba(100,116,139,.3); }
+.b-paid { background: rgba(59,130,246,.15); color: #3b82f6; border: 1px solid rgba(59,130,246,.3); }
+.b-unpaid { background: rgba(239,68,68,.15); color: #ef4444; border: 1px solid rgba(239,68,68,.3); }
+.b-ship { background: rgba(16,185,129,.15); color: #10b981; border: 1px solid rgba(16,185,129,.3); }
+.b-noship { background: rgba(245,158,11,.15); color: #f59e0b; border: 1px solid rgba(245,158,11,.3); }
+.b-xon { background: rgba(255,36,66,.15); color: #ff2442; border: 1px solid rgba(255,36,66,.3); }
+.b-xoff { background: rgba(100,116,139,.15); color: #64748b; border: 1px solid rgba(100,116,139,.3); }
+/* Folder tabs */
+.folder-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.folder-tab { padding: 6px 14px; background: #16213e; border: 1px solid #2a2a4a; border-radius: 8px; font-size: 12px; color: #94a3b8; cursor: pointer; transition: all .2s; }
+.folder-tab:hover { border-color: #f59e0b; color: #e2e8f0; }
+.folder-tab.on { background: #f59e0b; color: #000; border-color: #f59e0b; font-weight: 600; }
+.folder-count { font-size: 10px; opacity: .7; margin-left: 2px; }
+/* Filter bar */
+.fbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
+.fbar select { width: auto; min-width: 110px; padding: 6px 28px 6px 10px; font-size: 12px; background: #16213e; border: 1px solid #2a2a4a; border-radius: 8px; color: #e2e8f0; }
 /* Stats */
-.stats{display:flex;gap:12px;padding:10px 14px;background:var(--bg2);border-radius:8px;margin-bottom:14px;font-size:12px;color:var(--t2);flex-wrap:wrap;}
-.stats strong{color:var(--t1);}
+.stats { display: flex; gap: 12px; padding: 10px 14px; background: #12121a; border-radius: 8px; margin-bottom: 14px; font-size: 12px; color: #94a3b8; flex-wrap: wrap; }
+.stats strong { color: #e2e8f0; }
+/* Grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 12px; }
+.gi { background: #12121a; border: 1px solid #2a2a4a; border-radius: 10px; overflow: hidden; transition: all .2s; position: relative; }
+.gi:hover { border-color: #f59e0b; transform: translateY(-1px); }
+.gi img { width: 100%; height: 150px; object-fit: cover; display: block; cursor: pointer; }
+.gi-no-img { height: 150px; background: #16213e; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 32px; }
+.gi-num { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,.8); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.gi-price { position: absolute; top: 6px; right: 6px; background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.gi-body { padding: 8px; background: #12121a; }
+.gi-badges { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 6px; }
+.gi-acts { display: flex; gap: 4px; flex-wrap: wrap; }
 /* Modal */
-.mbg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center;padding:16px;}
-.mbg.on{display:flex;}
-.mdl{background:var(--bg3);border:1px solid var(--bd);border-radius:14px;padding:20px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;}
-.mdl-t{font-size:17px;font-weight:600;margin-bottom:14px;}
-.mdl-a{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
-.mdl img{width:100%;max-height:350px;object-fit:contain;border-radius:8px;margin-bottom:12px;}
+.mbg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.85); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+.mbg.on { display: flex; }
+.mdl { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 14px; padding: 20px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; }
+.mdl-t { font-size: 17px; font-weight: 600; margin-bottom: 14px; color: #e2e8f0; }
+.mdl-a { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.mdl img { width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px; margin-bottom: 12px; }
 /* Inspo */
-.inspo{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:8px;}
-.inspo:hover{border-color:var(--ac);}
-.tag{display:inline-block;padding:2px 8px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);border-radius:14px;font-size:11px;color:#fbbf24;margin:1px;}
+.inspo { background: #12121a; border: 1px solid #2a2a4a; border-radius: 10px; padding: 12px; margin-bottom: 8px; transition: border-color .2s; }
+.inspo:hover { border-color: #f59e0b; }
+.tag { display: inline-block; padding: 2px 8px; background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.3); border-radius: 14px; font-size: 11px; color: #fbbf24; margin: 1px; }
 /* Empty */
-.empty{text-align:center;padding:40px 16px;color:var(--t3);}
-.empty .eic{font-size:48px;margin-bottom:8px;}
-@media(max-width:640px){
-  .fr{flex-direction:column;gap:0;}.hd h1{font-size:20px;}
-  .tab{padding:8px 10px;font-size:11px;}.bg{flex-direction:column;}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
-  .gi img{height:120px;}
+.empty { text-align: center; padding: 40px 16px; color: #64748b; }
+.empty .eic { font-size: 48px; margin-bottom: 8px; }
+/* New folder input */
+.new-folder-row { display: flex; gap: 6px; align-items: center; margin-bottom: 14px; }
+.new-folder-row input { width: 140px; padding: 6px 10px; font-size: 12px; background: #16213e; border: 1px solid #2a2a4a; border-radius: 8px; color: #e2e8f0; }
+@media(max-width: 640px) {
+  .fr { flex-direction: column; gap: 0; }
+  .hd h1 { font-size: 20px; }
+  .tab { padding: 8px 10px; font-size: 11px; }
+  .bg { flex-direction: column; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .gi img { height: 120px; }
+  .gi-no-img { height: 120px; }
 }
 </style>
 </head>
@@ -126,7 +144,7 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%
     <button class="tab" onclick="switchTab('inspo',this)">🎬 灵感库</button>
     <button class="tab" onclick="switchTab('data',this)">💾 数据</button>
   </nav>
-  <!-- API Pane -->
+  <!-- API -->
   <div id="p-api" class="pane on">
     <div class="card">
       <div class="card-t">⚙️ API连接设置</div>
@@ -136,50 +154,43 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%
         <button class="btn btn-p" onclick="connectApi()">🔗 连接获取模型</button>
         <button class="btn btn-s" onclick="saveApiConfig()">💾 保存设置</button>
       </div>
-      <div class="stx" id="apiStatus"><span class="sdot off"></span><span>未连接</span></div>
+      <div class="stx" id="apiStatus"><span class="sdot c-off"></span><span>未连接</span></div>
     </div>
     <div class="card" id="modelCard" style="display:none;">
       <div class="card-t">🤖 选择模型</div>
-      <div class="fg"><label>视觉模型（识图用）</label><select id="selVision"><option value="">--先连接--</option></select></div>
-      <div class="fg"><label>文本模型（检索用）</label><select id="selText"><option value="">--先连接--</option></select></div>
-      <button class="btn btn-p" onclick="saveModels()">✅ 确认选择</button>
+      <div class="fg"><label>视觉模型</label><select id="selVision"><option value="">--先连接--</option></select></div>
+      <div class="fg"><label>文本模型</label><select id="selText"><option value="">--先连接--</option></select></div>
+      <button class="btn btn-p" onclick="saveModels()">✅ 确认</button>
     </div>
   </div>
-  <!-- Shipping Pane -->
+  <!-- Shipping -->
   <div id="p-ship" class="pane">
     <div class="card">
       <div class="card-t">📦 批量上架</div>
+      <div class="new-folder-row">
+        <label style="font-size:12px;color:#94a3b8;white-space:nowrap;">上架日期：</label>
+        <input type="text" id="uploadDate" placeholder="如 2024-11-24"/>
+        <button class="btn btn-sm btn-s" onclick="setTodayDate()">今天</button>
+      </div>
       <div class="uz" onclick="document.getElementById('shipFileInput').click()">
         <div class="uic">📦</div>
         <div class="utx">点击选择图片批量上传（自动识别尺寸定价）</div>
       </div>
       <input type="file" id="shipFileInput" accept="image/*" multiple style="display:none" onchange="handleShipUpload(event)"/>
     </div>
+    <!-- Folder tabs -->
+    <div class="folder-bar" id="folderBar"></div>
+    <!-- Filters -->
     <div class="fbar">
-      <select id="filterSold" onchange="renderShipGrid()">
-        <option value="">全部售出状态</option><option value="unsold">未售出</option><option value="sold">已售出</option>
-      </select>
-      <select id="filterPaid" onchange="renderShipGrid()">
-        <option value="">全部付款状态</option><option value="unpaid">未付款</option><option value="paid">已付款</option>
-      </select>
-      <select id="filterShipped" onchange="renderShipGrid()">
-        <option value="">全部发货状态</option><option value="unshipped">未发货</option><option value="shipped">已发货</option>
-      </select>
-      <select id="filterXhs" onchange="renderShipGrid()">
-        <option value="">全部小红书状态</option><option value="xon">已上架📕</option><option value="xoff">未上架</option>
-      </select>
-      <select id="filterDate" onchange="renderShipGrid()">
-        <option value="">全部日期</option>
-      </select>
+      <select id="filterSold" onchange="renderShipGrid()"><option value="">售出状态</option><option value="unsold">未售出</option><option value="sold">已售出</option></select>
+      <select id="filterPaid" onchange="renderShipGrid()"><option value="">付款状态</option><option value="unpaid">未付款</option><option value="paid">已付款</option></select>
+      <select id="filterShipped" onchange="renderShipGrid()"><option value="">发货状态</option><option value="unshipped">未发货</option><option value="shipped">已发货</option></select>
+      <select id="filterXhs" onchange="renderShipGrid()"><option value="">小红书</option><option value="xon">已上架📕</option><option value="xoff">未上架</option></select>
     </div>
-    <div class="stats" id="shipStats">
-      <span>总计: <strong>0</strong></span>
-    </div>
-    <div class="grid" id="shipGrid">
-      <div class="empty" style="grid-column:1/-1;"><div class="eic">📦</div><p>还没有商品，上传图片开始吧！</p></div>
-    </div>
+    <div class="stats" id="shipStats"></div>
+    <div class="grid" id="shipGrid"></div>
   </div>
-  <!-- Inspiration Pane -->
+  <!-- Inspiration -->
   <div id="p-inspo" class="pane">
     <div class="card">
       <div class="card-t">🎬 手动录入灵感</div>
@@ -199,7 +210,7 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%
     </div>
     <div class="card">
       <div class="card-t">🤖 AI动图建议</div>
-      <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">上传一张图，AI告诉你适合做什么动图效果</p>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">上传一张图，AI告诉你适合做什么动图效果</p>
       <div class="uz" id="aiAnalyzeZone" onclick="document.getElementById('aiAnalyzeInput').click()" style="padding:16px;">
         <div class="utx">点击上传图片让AI分析</div>
       </div>
@@ -208,55 +219,41 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%
     </div>
     <div class="card">
       <div class="card-t">🎯 AI推荐适合做动图的库存</div>
-      <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">从未售出库存中挑选最适合做动图的图片</p>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">从未售出库存中挑选最适合做动图的</p>
       <button class="btn btn-p" onclick="aiPickImages()" id="aiPickBtn">🎯 AI帮我挑图</button>
       <div id="aiPickResult" style="margin-top:10px;"></div>
     </div>
     <div class="card">
-      <div class="card-t">📚 灵感库 <span id="inspoCountLabel" style="color:var(--t3);font-size:12px;font-weight:400;"></span></div>
-      <div id="inspoListContainer">
-        <div class="empty"><div class="eic">🎬</div><p>灵感库为空，录入第一条吧！</p></div>
-      </div>
+      <div class="card-t">📚 灵感库 <span id="inspoCountLabel" style="color:#64748b;font-size:12px;font-weight:400;"></span></div>
+      <div id="inspoListContainer"></div>
     </div>
   </div>
-  <!-- Data Pane -->
+  <!-- Data -->
   <div id="p-data" class="pane">
-    <div class="card">
-      <div class="card-t">💾 导出数据</div>
-      <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">导出全部数据（含图片）为备份文件</p>
-      <button class="btn btn-p" onclick="exportAll()">📤 导出数据包</button>
-    </div>
-    <div class="card">
-      <div class="card-t">📥 导入数据</div>
-      <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">导入备份文件，会与现有数据合并</p>
-      <button class="btn btn-p" onclick="document.getElementById('importFileInput').click()">📥 选择文件导入</button>
-      <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importAll(event)"/>
-    </div>
-    <div class="card">
-      <div class="card-t" style="color:var(--ng);">⚠️ 危险操作</div>
-      <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">清空所有数据，不可恢复</p>
-      <button class="btn btn-d" onclick="clearAllData()">🗑️ 清空所有数据</button>
-    </div>
+    <div class="card"><div class="card-t">💾 导出数据</div><p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">导出全部数据含图片</p><button class="btn btn-p" onclick="exportAll()">📤 导出</button></div>
+    <div class="card"><div class="card-t">📥 导入数据</div><p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">导入备份文件</p><button class="btn btn-p" onclick="document.getElementById('importFileInput').click()">📥 导入</button><input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importAll(event)"/></div>
+    <div class="card"><div class="card-t" style="color:#ef4444;">⚠️ 清空</div><p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">不可恢复</p><button class="btn btn-d" onclick="clearAllData()">🗑️ 清空所有数据</button></div>
   </div>
 </div>
-<!-- Item Detail Modal -->
+<!-- Item Modal -->
 <div class="mbg" id="itemDetailModal">
   <div class="mdl">
     <div class="mdl-t">📌 商品详情</div>
     <img id="modalItemImg" src="" alt=""/>
     <div class="fr" style="margin-bottom:8px;">
-      <div class="fg"><label>编号/尺寸</label><input type="text" id="modalItemNum" readonly/></div>
-      <div class="fg"><label>价格 (r)</label><input type="number" id="modalItemPrice" min="0" step="1"/></div>
+      <div class="fg"><label>编号</label><input type="number" id="modalItemNum" min="1" step="1"/></div>
+      <div class="fg"><label>价格(r)</label><input type="number" id="modalItemPrice" min="0" step="1"/></div>
+    </div>
+    <div class="fg"><label>尺寸/日期</label><input type="text" id="modalItemInfo" readonly style="color:#64748b;"/></div>
+    <div class="fr" style="margin-bottom:8px;">
+      <div class="fg"><label>售出</label><select id="modalSold"><option value="0">未售出</option><option value="1">已售出</option></select></div>
+      <div class="fg"><label>付款</label><select id="modalPaid"><option value="0">未付款</option><option value="1">已付款</option></select></div>
     </div>
     <div class="fr" style="margin-bottom:8px;">
-      <div class="fg"><label>售出状态</label><select id="modalSold"><option value="0">未售出</option><option value="1">已售出</option></select></div>
-      <div class="fg"><label>付款状态</label><select id="modalPaid"><option value="0">未付款</option><option value="1">已付款</option></select></div>
-    </div>
-    <div class="fr" style="margin-bottom:8px;">
-      <div class="fg"><label>发货状态</label><select id="modalShipped"><option value="0">未发货</option><option value="1">已发货</option></select></div>
+      <div class="fg"><label>发货</label><select id="modalShipped"><option value="0">未发货</option><option value="1">已发货</option></select></div>
       <div class="fg"><label>小红书</label><select id="modalXhs"><option value="0">未上架</option><option value="1">已上架📕</option></select></div>
     </div>
-    <div class="fg"><label>备注</label><input type="text" id="modalItemNote" placeholder="备注信息..."/></div>
+    <div class="fg"><label>备注</label><input type="text" id="modalItemNote" placeholder="备注..."/></div>
     <div class="mdl-a">
       <button class="btn btn-s btn-sm" onclick="downloadItemImage()">⬇️ 下载原图</button>
       <button class="btn btn-d btn-sm" onclick="deleteItem()">🗑️ 删除</button>
@@ -267,7 +264,7 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%
 </div>
 <div class="tc" id="toastContainer"></div><script>
 // ==================== Database ====================
-const DB_NAME = 'BearWorkshopDB', DB_VER = 1, STORE = 'images';
+const DB_NAME = 'BearWorkshopDB2', DB_VER = 1, STORE = 'images';
 let db = null;
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -277,346 +274,265 @@ function openDatabase() {
     req.onerror = e => reject(e.target.error);
   });
 }
-function putImage(id, data) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put({ id, data });
-    tx.oncomplete = () => resolve();
-    tx.onerror = e => reject(e.target.error);
-  });
-}
-function getImageData(id) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const req = tx.objectStore(STORE).get(id);
-    req.onsuccess = () => resolve(req.result ? req.result.data : null);
-    req.onerror = e => reject(e.target.error);
-  });
-}
-function removeImage(id) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = e => reject(e.target.error);
-  });
-}
-function getAllImagesFromDB() {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const req = tx.objectStore(STORE).getAll();
-    req.onsuccess = () => resolve(req.result || []);
-    req.onerror = e => reject(e.target.error);
-  });
-}
+function putImage(id, data) { return new Promise((ok, no) => { const tx = db.transaction(STORE,'readwrite'); tx.objectStore(STORE).put({id,data}); tx.oncomplete=()=>ok(); tx.onerror=e=>no(e.target.error); }); }
+function getImageData(id) { return new Promise((ok, no) => { const tx = db.transaction(STORE,'readonly'); const r = tx.objectStore(STORE).get(id); r.onsuccess=()=>ok(r.result?r.result.data:null); r.onerror=e=>no(e.target.error); }); }
+function removeImage(id) { return new Promise((ok, no) => { const tx = db.transaction(STORE,'readwrite'); tx.objectStore(STORE).delete(id); tx.oncomplete=()=>ok(); tx.onerror=e=>no(e.target.error); }); }
+function getAllImagesFromDB() { return new Promise((ok, no) => { const tx = db.transaction(STORE,'readonly'); const r = tx.objectStore(STORE).getAll(); r.onsuccess=()=>ok(r.result||[]); r.onerror=e=>no(e.target.error); }); }
 // ==================== State ====================
-let state = {
-  items: [],
-  inspos: [],
-  api: { url: '', key: '', visionModel: '', textModel: '' }
-};
+let state = { items: [], inspos: [], api: { url:'', key:'', visionModel:'', textModel:'' } };
 let currentItemId = null;
 let inspoUploadedImage = null;
-function generateId() {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
-}
+let activeFolder = ''; // empty = show all
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
 function loadState() {
   try {
-    const saved = localStorage.getItem('bear_workshop_state');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      state.items = parsed.items || [];
-      state.inspos = parsed.inspos || [];
-    }
-    const apiSaved = localStorage.getItem('bear_workshop_api');
-    if (apiSaved) state.api = JSON.parse(apiSaved);
-  } catch (e) { console.error('Load error:', e); }
+    const s = localStorage.getItem('bear_ws2_state');
+    if (s) { const p = JSON.parse(s); state.items = p.items || []; state.inspos = p.inspos || []; }
+    const a = localStorage.getItem('bear_ws2_api');
+    if (a) state.api = JSON.parse(a);
+  } catch(e) { console.error(e); }
 }
-function saveState() {
-  localStorage.setItem('bear_workshop_state', JSON.stringify({ items: state.items, inspos: state.inspos }));
-}
+function saveState() { localStorage.setItem('bear_ws2_state', JSON.stringify({ items: state.items, inspos: state.inspos })); }
 // ==================== Init ====================
 async function init() {
   await openDatabase();
   loadState();
-  restoreApiFields();
-  renderShipGrid();
-  renderInspoList();
-  updateDateFilter();
-}
-function restoreApiFields() {
   document.getElementById('apiUrl').value = state.api.url || '';
   document.getElementById('apiKey').value = state.api.key || '';
-  if (state.api.url && state.api.key) {
-    setApiStatus('on', `视觉:${state.api.visionModel || '未选'} · 文本:${state.api.textModel || '未选'}`);
-  }
+  if (state.api.url && state.api.key) setApiStatus('on', `视觉:${state.api.visionModel||'未选'} · 文本:${state.api.textModel||'未选'}`);
+  setTodayDate();
+  renderFolders();
+  renderShipGrid();
+  renderInspoList();
 }
+function setTodayDate() { document.getElementById('uploadDate').value = new Date().toISOString().slice(0,10); }
 // ==================== Tabs & Toast ====================
-function switchTab(tabId, btn) {
-  document.querySelectorAll('.pane').forEach(el => el.classList.remove('on'));
-  document.querySelectorAll('.tab').forEach(el => el.classList.remove('on'));
-  document.getElementById('p-' + tabId).classList.add('on');
+function switchTab(id, btn) {
+  document.querySelectorAll('.pane').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(e => e.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
   btn.classList.add('on');
-  if (tabId === 'ship') { renderShipGrid(); updateDateFilter(); }
+  if (id === 'ship') { renderFolders(); renderShipGrid(); }
 }
-function showToast(message, type) {
-  const container = document.getElementById('toastContainer');
-  const toast = document.createElement('div');
-  toast.className = 'tt ' + (type || 'in');
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+function showToast(msg, type) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'tt ' + (type||'in');
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
 }
 // ==================== API ====================
-function setApiStatus(status, text) {
-  const dotClass = status === 'on' ? 'on' : status === 'ld' ? 'ld' : 'off';
-  document.getElementById('apiStatus').innerHTML = `<span class="sdot ${dotClass}"></span><span>${text}</span>`;
+function setApiStatus(s, t) {
+  const dot = s==='on'?'c-on':s==='ld'?'c-ld':'c-off';
+  document.getElementById('apiStatus').innerHTML = `<span class="sdot ${dot}"></span><span>${t}</span>`;
 }
 async function connectApi() {
   const url = document.getElementById('apiUrl').value.trim();
   const key = document.getElementById('apiKey').value.trim();
-  if (!url || !key) { showToast('请填写API地址和Key', 'er'); return; }
-  setApiStatus('ld', '连接中...');
+  if (!url || !key) { showToast('请填写API信息','er'); return; }
+  setApiStatus('ld','连接中...');
   try {
-    const resp = await fetch(url.replace(/\/+$/, '') + '/models', { headers: { 'Authorization': `Bearer ${key}` } });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const data = await resp.json();
-    const models = (data.data || data.models || []).map(m => m.id || m.name).sort();
-    if (!models.length) throw new Error('未获取到模型');
-    const vSel = document.getElementById('selVision');
-    const tSel = document.getElementById('selText');
-    vSel.innerHTML = tSel.innerHTML = '<option value="">--选择--</option>';
-    models.forEach(name => {
-      vSel.innerHTML += `<option value="${name}">${name}</option>`;
-      tSel.innerHTML += `<option value="${name}">${name}</option>`;
-    });
-    if (state.api.visionModel) vSel.value = state.api.visionModel;
-    if (state.api.textModel) tSel.value = state.api.textModel;
+    const r = await fetch(url.replace(/\/+$/,'')+'/models', { headers:{'Authorization':`Bearer ${key}`} });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    const models = (d.data||d.models||[]).map(m=>m.id||m.name).sort();
+    if (!models.length) throw new Error('无模型');
+    const vs = document.getElementById('selVision'), ts = document.getElementById('selText');
+    vs.innerHTML = ts.innerHTML = '<option value="">--选择--</option>';
+    models.forEach(n => { vs.innerHTML += `<option value="${n}">${n}</option>`; ts.innerHTML += `<option value="${n}">${n}</option>`; });
+    if (state.api.visionModel) vs.value = state.api.visionModel;
+    if (state.api.textModel) ts.value = state.api.textModel;
     document.getElementById('modelCard').style.display = 'block';
-    setApiStatus('on', models.length + '个模型');
-    showToast('连接成功', 'ok');
-  } catch (e) {
-    setApiStatus('off', '失败: ' + e.message);
-    showToast('连接失败: ' + e.message, 'er');
-  }
+    setApiStatus('on', models.length+'个模型');
+    showToast('连接成功','ok');
+  } catch(e) { setApiStatus('off', e.message); showToast('失败:'+e.message,'er'); }
 }
 function saveApiConfig() {
   state.api.url = document.getElementById('apiUrl').value.trim();
   state.api.key = document.getElementById('apiKey').value.trim();
-  localStorage.setItem('bear_workshop_api', JSON.stringify(state.api));
-  showToast('API设置已保存', 'ok');
+  localStorage.setItem('bear_ws2_api', JSON.stringify(state.api));
+  showToast('已保存','ok');
 }
 function saveModels() {
   state.api.visionModel = document.getElementById('selVision').value;
   state.api.textModel = document.getElementById('selText').value;
-  localStorage.setItem('bear_workshop_api', JSON.stringify(state.api));
-  setApiStatus('on', `视觉:${state.api.visionModel || '未选'} · 文本:${state.api.textModel || '未选'}`);
-  showToast('模型已保存', 'ok');
+  localStorage.setItem('bear_ws2_api', JSON.stringify(state.api));
+  setApiStatus('on', `视觉:${state.api.visionModel||'未选'} · 文本:${state.api.textModel||'未选'}`);
+  showToast('已保存','ok');
 }
-async function callAI(messages, useVision) {
-  const model = useVision ? state.api.visionModel : state.api.textModel;
-  if (!model) throw new Error(useVision ? '请先选择视觉模型' : '请先选择文本模型');
-  const resp = await fetch(state.api.url.replace(/\/+$/, '') + '/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.api.key}` },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 2000 })
+async function callAI(msgs, vis) {
+  const model = vis ? state.api.visionModel : state.api.textModel;
+  if (!model) throw new Error(vis?'请选视觉模型':'请选文本模型');
+  const r = await fetch(state.api.url.replace(/\/+$/,'')+'/chat/completions', {
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${state.api.key}`},
+    body: JSON.stringify({ model, messages: msgs, temperature:.7, max_tokens:2000 })
   });
-  if (!resp.ok) throw new Error('API错误(' + resp.status + ')');
-  return (await resp.json()).choices[0].message.content;
+  if (!r.ok) throw new Error('API错误('+r.status+')');
+  return (await r.json()).choices[0].message.content;
 }
+// ==================== File helpers ====================
+function readFileAsDataURL(file) { return new Promise((ok,no) => { const r = new FileReader(); r.onload=e=>ok(e.target.result); r.onerror=e=>no(e.target.error); r.readAsDataURL(file); }); }
+function getImageDimensions(dataUrl) { return new Promise(ok => { const img = new Image(); img.onload=()=>ok({w:img.naturalWidth,h:img.naturalHeight}); img.src=dataUrl; }); }
+function calcPrice(w, h) { return (w/h < 0.8) ? 4 : 5; }
 // ==================== Shipping Upload ====================
-function readFileAsDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = e => resolve(e.target.result);
-    reader.onerror = e => reject(e.target.error);
-    reader.readAsDataURL(file);
-  });
-}
-function getImageDimensions(dataUrl) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-    img.src = dataUrl;
-  });
-}
-function calculatePrice(w, h) {
-  const ratio = w / h;
-  if (ratio < 0.8) return 4; // Portrait (9:16 etc)
-  return 5; // Landscape or square
-}
 async function handleShipUpload(event) {
   const files = Array.from(event.target.files).filter(f => f.type.startsWith('image/'));
   if (!files.length) return;
-  showToast('正在处理 ' + files.length + ' 张图片...', 'in');
-  const today = new Date().toISOString().slice(0, 10);
-  let nextNum = state.items.filter(i => i.date === today).length + 1;
+  const date = document.getElementById('uploadDate').value.trim() || new Date().toISOString().slice(0,10);
+  showToast('处理 '+files.length+' 张...','in');
+  let nextNum = state.items.filter(i => i.date === date).length + 1;
   for (const file of files) {
     try {
-      const imageData = await readFileAsDataURL(file);
-      const dims = await getImageDimensions(imageData);
-      const price = calculatePrice(dims.w, dims.h);
+      const data = await readFileAsDataURL(file);
+      const dims = await getImageDimensions(data);
       const id = generateId();
-      const item = {
-        id, num: nextNum, date: today,
-        price, w: dims.w, h: dims.h,
-        sold: false, paid: false, shipped: false, xhs: false,
+      state.items.push({
+        id, num: nextNum, date, price: calcPrice(dims.w, dims.h),
+        w: dims.w, h: dims.h, sold: false, paid: false, shipped: false, xhs: false,
         note: '', addedAt: new Date().toISOString()
-      };
-      await putImage(id, imageData);
-      state.items.push(item);
+      });
+      await putImage(id, data);
       nextNum++;
-    } catch (e) { console.error('Upload error:', e); }
+    } catch(e) { console.error(e); }
   }
-  saveState();
-  renderShipGrid();
-  updateDateFilter();
-  showToast('✅ 已上架 ' + files.length + ' 张', 'ok');
+  saveState(); renderFolders(); renderShipGrid();
+  showToast('✅ 已上架 '+files.length+' 张','ok');
   event.target.value = '';
 }
-// ==================== Shipping Render ====================
-function updateDateFilter() {
+// ==================== Folders ====================
+function getFolders() {
   const dates = [...new Set(state.items.map(i => i.date))].sort().reverse();
-  const sel = document.getElementById('filterDate');
-  const current = sel.value;
-  sel.innerHTML = '<option value="">全部日期</option>' + dates.map(d => `<option value="${d}">${d}</option>`).join('');
-  if (current) sel.value = current;
+  return dates;
 }
+function renderFolders() {
+  const folders = getFolders();
+  const bar = document.getElementById('folderBar');
+  if (!folders.length) { bar.innerHTML = ''; return; }
+  const allCount = state.items.length;
+  let html = `<div class="folder-tab ${activeFolder===''?'on':''}" onclick="setFolder('')">📁 全部<span class="folder-count">(${allCount})</span></div>`;
+  folders.forEach(date => {
+    const count = state.items.filter(i => i.date === date).length;
+    html += `<div class="folder-tab ${activeFolder===date?'on':''}" onclick="setFolder('${date}')">📂 ${date}<span class="folder-count">(${count})</span></div>`;
+  });
+  bar.innerHTML = html;
+}
+function setFolder(date) {
+  activeFolder = date;
+  renderFolders();
+  renderShipGrid();
+}
+// ==================== Shipping Render ====================
 function getFilteredItems() {
   let list = [...state.items];
-  const fSold = document.getElementById('filterSold').value;
-  const fPaid = document.getElementById('filterPaid').value;
-  const fShipped = document.getElementById('filterShipped').value;
-  const fXhs = document.getElementById('filterXhs').value;
-  const fDate = document.getElementById('filterDate').value;
-  if (fSold === 'sold') list = list.filter(i => i.sold);
-  if (fSold === 'unsold') list = list.filter(i => !i.sold);
-  if (fPaid === 'paid') list = list.filter(i => i.paid);
-  if (fPaid === 'unpaid') list = list.filter(i => !i.paid);
-  if (fShipped === 'shipped') list = list.filter(i => i.shipped);
-  if (fShipped === 'unshipped') list = list.filter(i => !i.shipped);
-  if (fXhs === 'xon') list = list.filter(i => i.xhs);
-  if (fXhs === 'xoff') list = list.filter(i => !i.xhs);
-  if (fDate) list = list.filter(i => i.date === fDate);
+  if (activeFolder) list = list.filter(i => i.date === activeFolder);
+  const fS = document.getElementById('filterSold').value;
+  const fP = document.getElementById('filterPaid').value;
+  const fH = document.getElementById('filterShipped').value;
+  const fX = document.getElementById('filterXhs').value;
+  if (fS==='sold') list = list.filter(i => i.sold);
+  if (fS==='unsold') list = list.filter(i => !i.sold);
+  if (fP==='paid') list = list.filter(i => i.paid);
+  if (fP==='unpaid') list = list.filter(i => !i.paid);
+  if (fH==='shipped') list = list.filter(i => i.shipped);
+  if (fH==='unshipped') list = list.filter(i => !i.shipped);
+  if (fX==='xon') list = list.filter(i => i.xhs);
+  if (fX==='xoff') list = list.filter(i => !i.xhs);
+  // Sort by number
+  list.sort((a, b) => a.num - b.num);
   return list;
 }
 async function renderShipGrid() {
   const filtered = getFilteredItems();
   const grid = document.getElementById('shipGrid');
-  // Update stats
-  const total = state.items.length;
-  const soldCount = state.items.filter(i => i.sold).length;
-  const paidCount = state.items.filter(i => i.paid).length;
-  const revenue = state.items.filter(i => i.paid).reduce((sum, i) => sum + (i.price || 0), 0);
-  const xhsCount = state.items.filter(i => i.xhs).length;
+  // Stats for current view
+  const scope = activeFolder ? state.items.filter(i => i.date === activeFolder) : state.items;
+  const total = scope.length;
+  const soldN = scope.filter(i => i.sold).length;
+  const paidN = scope.filter(i => i.paid).length;
+  const rev = scope.filter(i => i.paid).reduce((s,i) => s + (i.price||0), 0);
+  const xhsN = scope.filter(i => i.xhs).length;
   document.getElementById('shipStats').innerHTML =
-    `<span>总计: <strong>${total}</strong></span>` +
-    `<span>已售: <strong style="color:var(--ok);">${soldCount}</strong></span>` +
-    `<span>未售: <strong>${total - soldCount}</strong></span>` +
-    `<span>已收款: <strong style="color:#3b82f6;">${paidCount}</strong></span>` +
-    `<span>收入: <strong style="color:var(--ac);">${revenue}r</strong></span>` +
-    `<span>📕上架: <strong style="color:var(--xhs);">${xhsCount}</strong></span>`;
+    `<span>总计:<strong>${total}</strong></span><span>已售:<strong style="color:#10b981;">${soldN}</strong></span>` +
+    `<span>未售:<strong>${total-soldN}</strong></span><span>已收款:<strong style="color:#3b82f6;">${paidN}</strong></span>` +
+    `<span>收入:<strong style="color:#f59e0b;">${rev}r</strong></span><span>📕上架:<strong style="color:#ff2442;">${xhsN}</strong></span>`;
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;"><div class="eic">${total ? '🔍' : '📦'}</div><p>${total ? '没有匹配的商品' : '还没有商品，上传图片开始吧！'}</p></div>`;
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;"><div class="eic">${total?'🔍':'📦'}</div><p>${total?'没有匹配的商品':'还没有商品'}</p></div>`;
     return;
   }
-  const htmlParts = [];
+  const parts = [];
   for (const item of filtered) {
-    const imgData = await getImageData(item.id);
-    htmlParts.push(`
+    const img = await getImageData(item.id);
+    parts.push(`
       <div class="gi">
         <span class="gi-num">#${item.num}</span>
         <span class="gi-price">${item.price}r</span>
-        ${imgData ? `<img src="${imgData}" alt="" loading="lazy" onclick="openItemModal('${item.id}')"/>` : `<div style="height:150px;background:var(--bg4);display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="openItemModal('${item.id}')">🖼️</div>`}
+        ${img
+          ? `<img src="${img}" alt="" loading="lazy" onclick="openItemModal('${item.id}')"/>`
+          : `<div class="gi-no-img" onclick="openItemModal('${item.id}')">🖼️</div>`}
         <div class="gi-body">
           <div class="gi-badges">
-            <span class="badge ${item.sold ? 'b-sold' : 'b-unsold'}">${item.sold ? '已售' : '未售'}</span>
-            ${item.sold ? `<span class="badge ${item.paid ? 'b-paid' : 'b-unpaid'}">${item.paid ? '已付' : '未付'}</span>` : ''}
-            ${item.sold ? `<span class="badge ${item.shipped ? 'b-ship' : 'b-noship'}">${item.shipped ? '已发' : '未发'}</span>` : ''}
-            <span class="badge ${item.xhs ? 'b-xon' : 'b-xoff'}">${item.xhs ? '📕上架' : '未上架'}</span>
+            <span class="badge ${item.sold?'b-sold':'b-unsold'}">${item.sold?'已售':'未售'}</span>
+            ${item.sold?`<span class="badge ${item.paid?'b-paid':'b-unpaid'}">${item.paid?'已付':'未付'}</span>`:''}
+            ${item.sold?`<span class="badge ${item.shipped?'b-ship':'b-noship'}">${item.shipped?'已发':'未发'}</span>`:''}
+            <span class="badge ${item.xhs?'b-xon':'b-xoff'}">${item.xhs?'📕上架':'未上架'}</span>
           </div>
           <div class="gi-acts">
-            <button class="btn btn-sm ${item.sold ? 'btn-p' : 'btn-s'}" onclick="event.stopPropagation();toggleSold('${item.id}')">${item.sold ? '✅售出' : '标售出'}</button>
-            <button class="btn btn-sm ${item.xhs ? 'btn-p' : 'btn-s'}" onclick="event.stopPropagation();toggleXhs('${item.id}')">${item.xhs ? '📕' : '上架📕'}</button>
+            <button class="btn btn-sm ${item.sold?'btn-p':'btn-s'}" onclick="event.stopPropagation();toggleSold('${item.id}')">${item.sold?'✅售':'标售'}</button>
+            <button class="btn btn-sm ${item.xhs?'btn-p':'btn-s'}" onclick="event.stopPropagation();toggleXhs('${item.id}')">${item.xhs?'📕':'上架📕'}</button>
           </div>
         </div>
       </div>`);
   }
-  grid.innerHTML = htmlParts.join('');
+  grid.innerHTML = parts.join('');
 }
-function toggleSold(id) {
-  const item = state.items.find(i => i.id === id);
-  if (!item) return;
-  item.sold = !item.sold;
-  if (!item.sold) { item.paid = false; item.shipped = false; }
-  saveState();
-  renderShipGrid();
-}
-function toggleXhs(id) {
-  const item = state.items.find(i => i.id === id);
-  if (!item) return;
-  item.xhs = !item.xhs;
-  saveState();
-  renderShipGrid();
-}
-// ==================== Item Detail Modal ====================
+function toggleSold(id) { const i = state.items.find(x=>x.id===id); if(i){i.sold=!i.sold;if(!i.sold){i.paid=false;i.shipped=false;}saveState();renderShipGrid();} }
+function toggleXhs(id) { const i = state.items.find(x=>x.id===id); if(i){i.xhs=!i.xhs;saveState();renderShipGrid();} }
+// ==================== Item Modal ====================
 async function openItemModal(id) {
-  const item = state.items.find(i => i.id === id);
-  if (!item) return;
+  const item = state.items.find(i=>i.id===id); if(!item) return;
   currentItemId = id;
-  const imgData = await getImageData(id);
-  document.getElementById('modalItemImg').src = imgData || '';
-  document.getElementById('modalItemNum').value = `#${item.num} (${item.date}) ${item.w}×${item.h}`;
+  document.getElementById('modalItemImg').src = await getImageData(id) || '';
+  document.getElementById('modalItemNum').value = item.num;
   document.getElementById('modalItemPrice').value = item.price;
-  document.getElementById('modalSold').value = item.sold ? '1' : '0';
-  document.getElementById('modalPaid').value = item.paid ? '1' : '0';
-  document.getElementById('modalShipped').value = item.shipped ? '1' : '0';
-  document.getElementById('modalXhs').value = item.xhs ? '1' : '0';
-  document.getElementById('modalItemNote').value = item.note || '';
+  document.getElementById('modalItemInfo').value = `${item.w}×${item.h} · ${item.date}`;
+  document.getElementById('modalSold').value = item.sold?'1':'0';
+  document.getElementById('modalPaid').value = item.paid?'1':'0';
+  document.getElementById('modalShipped').value = item.shipped?'1':'0';
+  document.getElementById('modalXhs').value = item.xhs?'1':'0';
+  document.getElementById('modalItemNote').value = item.note||'';
   document.getElementById('itemDetailModal').classList.add('on');
 }
-function closeItemModal() {
-  document.getElementById('itemDetailModal').classList.remove('on');
-  currentItemId = null;
-}
+function closeItemModal() { document.getElementById('itemDetailModal').classList.remove('on'); currentItemId=null; }
 function saveItemModal() {
-  const item = state.items.find(i => i.id === currentItemId);
-  if (!item) return;
+  const item = state.items.find(i=>i.id===currentItemId); if(!item) return;
+  item.num = parseInt(document.getElementById('modalItemNum').value) || item.num;
   item.price = parseInt(document.getElementById('modalItemPrice').value) || 0;
-  item.sold = document.getElementById('modalSold').value === '1';
-  item.paid = document.getElementById('modalPaid').value === '1';
-  item.shipped = document.getElementById('modalShipped').value === '1';
-  item.xhs = document.getElementById('modalXhs').value === '1';
+  item.sold = document.getElementById('modalSold').value==='1';
+  item.paid = document.getElementById('modalPaid').value==='1';
+  item.shipped = document.getElementById('modalShipped').value==='1';
+  item.xhs = document.getElementById('modalXhs').value==='1';
   item.note = document.getElementById('modalItemNote').value.trim();
-  saveState();
-  closeItemModal();
-  renderShipGrid();
-  showToast('已保存', 'ok');
+  saveState(); closeItemModal(); renderShipGrid();
+  showToast('已保存','ok');
 }
 async function downloadItemImage() {
-  const imgData = await getImageData(currentItemId);
-  if (!imgData) { showToast('无图片数据', 'er'); return; }
-  const link = document.createElement('a');
-  link.href = imgData;
-  link.download = 'item_' + currentItemId + '.png';
-  link.click();
+  const d = await getImageData(currentItemId);
+  if(!d){showToast('无图片','er');return;}
+  const a=document.createElement('a');a.href=d;a.download='item_'+currentItemId+'.png';a.click();
 }
 async function deleteItem() {
-  if (!confirm('确定删除这张商品图？')) return;
+  if(!confirm('确定删除这张商品？'))return;
   await removeImage(currentItemId);
-  state.items = state.items.filter(i => i.id !== currentItemId);
-  saveState();
-  closeItemModal();
-  renderShipGrid();
-  updateDateFilter();
-  showToast('已删除', 'in');
+  state.items = state.items.filter(i=>i.id!==currentItemId);
+  saveState(); closeItemModal(); renderFolders(); renderShipGrid();
+  showToast('已删除','in');
 }
 // ==================== Inspiration ====================
 function handleInspoUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
+  const file = event.target.files[0]; if(!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = e => {
     inspoUploadedImage = e.target.result;
     document.getElementById('inspoUploadZone').innerHTML = `<img src="${inspoUploadedImage}" style="max-height:120px;border-radius:6px;"/>`;
   };
@@ -631,228 +547,122 @@ function resetInspoForm() {
 }
 async function saveInspo() {
   const desc = document.getElementById('inspoDescInput').value.trim();
-  if (!desc) { showToast('请填写描述', 'er'); return; }
+  if(!desc){showToast('请填描述','er');return;}
   const id = generateId();
-  const item = {
-    id, desc,
-    tags: document.getElementById('inspoTagsInput').value.split(/[,，、]+/).map(t => t.trim()).filter(Boolean),
-    hasImg: !!inspoUploadedImage,
-    addedAt: new Date().toISOString()
-  };
-  if (inspoUploadedImage) await putImage('inspo_' + id, inspoUploadedImage);
-  state.inspos.push(item);
-  saveState();
-  resetInspoForm();
-  renderInspoList();
-  showToast('✅ 已存入灵感库', 'ok');
+  const item = { id, desc, tags: document.getElementById('inspoTagsInput').value.split(/[,，、]+/).map(t=>t.trim()).filter(Boolean), hasImg:!!inspoUploadedImage, addedAt:new Date().toISOString() };
+  if(inspoUploadedImage) await putImage('inspo_'+id, inspoUploadedImage);
+  state.inspos.push(item); saveState(); resetInspoForm(); renderInspoList();
+  showToast('✅ 已存入','ok');
 }
 async function renderInspoList() {
-  const container = document.getElementById('inspoListContainer');
-  document.getElementById('inspoCountLabel').textContent = state.inspos.length ? '共 ' + state.inspos.length + ' 条' : '';
-  if (!state.inspos.length) {
-    container.innerHTML = '<div class="empty"><div class="eic">🎬</div><p>灵感库为空，录入第一条吧！</p></div>';
-    return;
-  }
+  const c = document.getElementById('inspoListContainer');
+  document.getElementById('inspoCountLabel').textContent = state.inspos.length ? '共'+state.inspos.length+'条' : '';
+  if(!state.inspos.length){ c.innerHTML='<div class="empty"><div class="eic">🎬</div><p>灵感库为空</p></div>'; return; }
   const parts = [];
-  for (const item of state.inspos) {
-    const imgData = item.hasImg ? await getImageData('inspo_' + item.id) : null;
-    parts.push(`
-      <div class="inspo">
-        <div style="display:flex;gap:10px;align-items:flex-start;">
-          ${imgData ? `<img src="${imgData}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;"/>` : ''}
-          <div style="flex:1;">
-            <div style="font-size:13px;margin-bottom:4px;">${escapeHtml(item.desc)}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:3px;">
-              ${item.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
-            </div>
-          </div>
-          <button class="btn btn-d btn-sm" onclick="deleteInspo('${item.id}')">🗑️</button>
-        </div>
-      </div>`);
+  for(const item of state.inspos) {
+    const img = item.hasImg ? await getImageData('inspo_'+item.id) : null;
+    parts.push(`<div class="inspo"><div style="display:flex;gap:10px;align-items:flex-start;">
+      ${img?`<img src="${img}" style="width:80px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;"/>`:''}
+      <div style="flex:1;"><div style="font-size:13px;margin-bottom:4px;">${escapeHtml(item.desc)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:3px;">${item.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>
+      <button class="btn btn-d btn-sm" onclick="deleteInspo('${item.id}')">🗑️</button>
+    </div></div>`);
   }
-  container.innerHTML = parts.join('');
+  c.innerHTML = parts.join('');
 }
 async function deleteInspo(id) {
-  if (!confirm('删除这条灵感？')) return;
-  const item = state.inspos.find(i => i.id === id);
-  if (item && item.hasImg) await removeImage('inspo_' + id);
-  state.inspos = state.inspos.filter(i => i.id !== id);
-  saveState();
-  renderInspoList();
-  showToast('已删除', 'in');
+  if(!confirm('删除？'))return;
+  const item = state.inspos.find(i=>i.id===id);
+  if(item && item.hasImg) await removeImage('inspo_'+id);
+  state.inspos = state.inspos.filter(i=>i.id!==id);
+  saveState(); renderInspoList(); showToast('已删除','in');
 }
-// ==================== AI Inspiration ====================
+// ==================== AI ====================
 async function handleAiAnalyze(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const imageData = await readFileAsDataURL(file);
-  document.getElementById('aiAnalyzeZone').innerHTML = `<img src="${imageData}" style="max-height:150px;border-radius:6px;"/>`;
+  const file = event.target.files[0]; if(!file) return;
+  const data = await readFileAsDataURL(file);
+  document.getElementById('aiAnalyzeZone').innerHTML = `<img src="${data}" style="max-height:150px;border-radius:6px;"/>`;
   document.getElementById('aiAnalyzeResult').innerHTML = '<span class="sp"></span> AI分析中...';
   try {
-    const result = await callAI([{
-      role: 'user',
-      content: [{
-        type: 'text',
-        text: `你是专业的AI动图制作顾问。分析这张图片，推荐3-5种适合做微动视频的效果。
-JSON格式输出：
-{"suggestions":[{"effect":"动效名称","desc":"具体描述怎么做这个动效","difficulty":"简单/中等/复杂","tools":"推荐使用的工具"}]}`
-      }, {
-        type: 'image_url',
-        image_url: { url: imageData }
-      }]
-    }], true);
+    const result = await callAI([{role:'user',content:[{type:'text',text:`你是专业AI动图制作顾问。分析这张图片，推荐3-5种适合做微动视频的效果。JSON输出：{"suggestions":[{"effect":"动效名称","desc":"具体怎么做","difficulty":"简单/中等/复杂","tools":"推荐工具"}]}`},{type:'image_url',image_url:{url:data}}]}],true);
     const parsed = JSON.parse(result.match(/\{[\s\S]*\}/)[0]);
     let html = '';
-    (parsed.suggestions || []).forEach((s, i) => {
-      html += `
-        <div class="inspo" style="margin-top:8px;">
-          <div style="font-size:13px;"><strong>#${i + 1} ${escapeHtml(s.effect)}</strong></div>
-          <div style="font-size:12px;color:var(--t2);margin-top:4px;">${escapeHtml(s.desc)}</div>
-          <div style="font-size:11px;color:var(--t3);margin-top:4px;">难度: ${escapeHtml(s.difficulty)} · 工具: ${escapeHtml(s.tools)}</div>
-          <button class="btn btn-sm btn-s" style="margin-top:6px;" onclick="adoptSuggestion('${escapeHtml(s.effect).replace(/'/g, "\\'")}','${escapeHtml(s.desc).replace(/'/g, "\\'")}')">✅ 采纳到灵感库</button>
-        </div>`;
+    (parsed.suggestions||[]).forEach((s,i) => {
+      const eff = escapeHtml(s.effect), dsc = escapeHtml(s.desc);
+      html += `<div class="inspo" style="margin-top:8px;"><strong>#${i+1} ${eff}</strong><div style="font-size:12px;color:#94a3b8;margin-top:4px;">${dsc}</div><div style="font-size:11px;color:#64748b;margin-top:4px;">难度:${escapeHtml(s.difficulty)} · 工具:${escapeHtml(s.tools)}</div><button class="btn btn-sm btn-s" style="margin-top:6px;" onclick="adoptSuggestion(this)" data-eff="${eff}" data-desc="${dsc}">✅ 采纳</button></div>`;
     });
     document.getElementById('aiAnalyzeResult').innerHTML = html;
-  } catch (e) {
-    document.getElementById('aiAnalyzeResult').innerHTML = `<span style="color:var(--ng);">分析失败: ${e.message}</span>`;
-  }
+  } catch(e) { document.getElementById('aiAnalyzeResult').innerHTML = `<span style="color:#ef4444;">失败:${e.message}</span>`; }
   event.target.value = '';
 }
-function adoptSuggestion(effect, desc) {
+function adoptSuggestion(btn) {
+  const effect = btn.getAttribute('data-eff');
+  const desc = btn.getAttribute('data-desc');
   const id = generateId();
-  state.inspos.push({
-    id, desc: effect + ' - ' + desc,
-    tags: [effect], hasImg: false,
-    addedAt: new Date().toISOString()
-  });
-  saveState();
-  renderInspoList();
-  showToast('✅ "' + effect + '" 已采纳', 'ok');
+  state.inspos.push({ id, desc: effect+' - '+desc, tags:[effect], hasImg:false, addedAt:new Date().toISOString() });
+  saveState(); renderInspoList();
+  showToast('✅ "'+effect+'" 已采纳','ok');
 }
 async function aiPickImages() {
-  const unsold = state.items.filter(i => !i.sold);
-  if (!unsold.length) { showToast('没有未售出的图', 'er'); return; }
+  const unsold = state.items.filter(i=>!i.sold);
+  if(!unsold.length){showToast('没有未售出图','er');return;}
   const btn = document.getElementById('aiPickBtn');
-  btn.innerHTML = '<span class="sp"></span> AI分析中...';
-  btn.disabled = true;
+  btn.innerHTML='<span class="sp"></span> 分析中...';btn.disabled=true;
   try {
-    const itemDescs = unsold.slice(0, 20).map((item, i) =>
-      `[${i + 1}] #${item.num} 尺寸:${item.w}×${item.h} 日期:${item.date}`
-    ).join('\n');
-    const inspoContext = state.inspos.length
-      ? '\n\n灵感库已有动效：' + state.inspos.map(i => i.desc).join('、')
-      : '';
-    const result = await callAI([{
-      role: 'user',
-      content: `你是AI动图制作顾问。以下是未售出的库存图片：
-${itemDescs}${inspoContext}
-请推荐最适合做成微动视频的5张图，给出具体动效建议。
-JSON格式：{"picks":[{"index":序号,"reason":"为什么适合做动图","effect":"建议的动效"}]}`
-    }]);
+    const descs = unsold.slice(0,20).map((item,i)=>`[${i+1}] #${item.num} ${item.w}×${item.h} ${item.date}`).join('\n');
+    const ctx = state.inspos.length ? '\n灵感库已有：'+state.inspos.map(i=>i.desc).join('、') : '';
+    const result = await callAI([{role:'user',content:`你是AI动图制作顾问。未售出库存：\n${descs}${ctx}\n\n推荐最适合做微动视频的5张，给具体动效建议。JSON：{"picks":[{"index":序号,"reason":"原因","effect":"建议动效"}]}`}]);
     const parsed = JSON.parse(result.match(/\{[\s\S]*\}/)[0]);
-    let html = '<div class="card"><div class="card-t">🎯 AI推荐结果</div>';
-    for (const pick of (parsed.picks || [])) {
-      const idx = pick.index - 1;
-      if (idx < 0 || idx >= unsold.length) continue;
+    let html = '<div class="card"><div class="card-t">🎯 AI推荐</div>';
+    for(const pick of (parsed.picks||[])){
+      const idx = pick.index-1; if(idx<0||idx>=unsold.length)continue;
       const item = unsold[idx];
-      html += `
-        <div class="inspo">
-          <strong>#${item.num}</strong> (${item.date} · ${item.w}×${item.h})
-          <div style="font-size:12px;color:var(--t2);margin-top:4px;">💡 ${escapeHtml(pick.reason)}</div>
-          <div style="font-size:12px;color:var(--ac);margin-top:2px;">🎬 建议: ${escapeHtml(pick.effect)}</div>
-        </div>`;
+      html += `<div class="inspo"><strong>#${item.num}</strong> (${item.date} ${item.w}×${item.h})<div style="font-size:12px;color:#94a3b8;margin-top:4px;">💡 ${escapeHtml(pick.reason)}</div><div style="font-size:12px;color:#f59e0b;margin-top:2px;">🎬 ${escapeHtml(pick.effect)}</div></div>`;
     }
     html += '</div>';
     document.getElementById('aiPickResult').innerHTML = html;
-  } catch (e) {
-    document.getElementById('aiPickResult').innerHTML = `<span style="color:var(--ng);">失败: ${e.message}</span>`;
-  } finally {
-    btn.innerHTML = '🎯 AI帮我挑图';
-    btn.disabled = false;
-  }
+  } catch(e) { document.getElementById('aiPickResult').innerHTML = `<span style="color:#ef4444;">失败:${e.message}</span>`; }
+  finally { btn.innerHTML='🎯 AI帮我挑图';btn.disabled=false; }
 }
-// ==================== Data Import/Export ====================
+// ==================== Data ====================
 async function exportAll() {
-  if (!state.items.length && !state.inspos.length) { showToast('无数据可导出', 'er'); return; }
-  showToast('正在打包数据...', 'in');
-  const allImages = await getAllImagesFromDB();
-  const imageMap = {};
-  allImages.forEach(img => { imageMap[img.id] = img.data; });
-  const exportData = {
-    version: '1.0',
-    exportedAt: new Date().toISOString(),
-    items: state.items,
-    inspos: state.inspos,
-    images: imageMap
-  };
-  const blob = new Blob([JSON.stringify(exportData)], { type: 'application/json' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = 'bear_workshop_backup_' + new Date().toISOString().slice(0, 10) + '.json';
-  link.click();
-  showToast('✅ 已导出', 'ok');
+  if(!state.items.length && !state.inspos.length){showToast('无数据','er');return;}
+  showToast('打包中...','in');
+  const imgs = await getAllImagesFromDB(); const im = {};
+  imgs.forEach(i=>{im[i.id]=i.data;});
+  const blob = new Blob([JSON.stringify({v:'2.0',at:new Date().toISOString(),items:state.items,inspos:state.inspos,images:im})],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='bear_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  showToast('✅ 已导出','ok');
 }
 async function importAll(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  showToast('正在导入...', 'in');
+  const file = event.target.files[0]; if(!file) return;
+  showToast('导入中...','in');
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
       const data = JSON.parse(e.target.result);
-      const importedItems = data.items || [];
-      const importedInspos = data.inspos || [];
-      const importedImages = data.images || {};
-      const existingItemIds = new Set(state.items.map(i => i.id));
-      const existingInspoIds = new Set(state.inspos.map(i => i.id));
-      let addedCount = 0;
-      for (const item of importedItems) {
-        if (!existingItemIds.has(item.id)) {
-          state.items.push(item);
-          if (importedImages[item.id]) await putImage(item.id, importedImages[item.id]);
-          addedCount++;
-        }
-      }
-      for (const inspo of importedInspos) {
-        if (!existingInspoIds.has(inspo.id)) {
-          state.inspos.push(inspo);
-          if (inspo.hasImg && importedImages['inspo_' + inspo.id]) {
-            await putImage('inspo_' + inspo.id, importedImages['inspo_' + inspo.id]);
-          }
-          addedCount++;
-        }
-      }
-      saveState();
-      renderShipGrid();
-      renderInspoList();
-      updateDateFilter();
-      showToast('✅ 导入完成！新增 ' + addedCount + ' 条', 'ok');
-    } catch (err) {
-      showToast('导入失败: ' + err.message, 'er');
-    }
+      const iItems = data.items||[], iInspos = data.inspos||[], iImgs = data.images||{};
+      const exI = new Set(state.items.map(i=>i.id)), exP = new Set(state.inspos.map(i=>i.id));
+      let added = 0;
+      for(const item of iItems){ if(!exI.has(item.id)){ state.items.push(item); if(iImgs[item.id]) await putImage(item.id,iImgs[item.id]); added++; }}
+      for(const ins of iInspos){ if(!exP.has(ins.id)){ state.inspos.push(ins); if(ins.hasImg&&iImgs['inspo_'+ins.id]) await putImage('inspo_'+ins.id,iImgs['inspo_'+ins.id]); added++; }}
+      saveState(); renderFolders(); renderShipGrid(); renderInspoList();
+      showToast('✅ 新增'+added+'条','ok');
+    } catch(e) { showToast('失败:'+e.message,'er'); }
   };
-  reader.readAsText(file);
-  event.target.value = '';
+  reader.readAsText(file); event.target.value='';
 }
 async function clearAllData() {
-  if (!confirm('⚠️ 确定清空所有数据？此操作不可恢复！')) return;
-  if (!confirm('再次确认：真的要删除全部数据？')) return;
-  const allImages = await getAllImagesFromDB();
-  for (const img of allImages) { await removeImage(img.id); }
-  state.items = [];
-  state.inspos = [];
-  saveState();
-  renderShipGrid();
-  renderInspoList();
-  updateDateFilter();
-  showToast('所有数据已清空', 'in');
+  if(!confirm('⚠️ 确定清空所有数据？不可恢复！'))return;
+  if(!confirm('再次确认？'))return;
+  const imgs = await getAllImagesFromDB();
+  for(const i of imgs) await removeImage(i.id);
+  state.items=[]; state.inspos=[]; activeFolder='';
+  saveState(); renderFolders(); renderShipGrid(); renderInspoList();
+  showToast('已清空','in');
 }
-function escapeHtml(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+function escapeHtml(s) { if(!s)return''; const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 // ==================== Start ====================
 init();
 </script>
